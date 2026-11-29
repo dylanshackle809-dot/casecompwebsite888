@@ -128,6 +128,7 @@ a{color:var(--accent-text)}
 .nav-item[aria-current="page"] .count{color:var(--danger)}
 .sb-foot{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--border);font-size:15px;color:var(--text-3)}
 .sb-foot p+p{margin-top:2px}
+.sidebar .sb-home{padding-left:10px;margin-bottom:4px;color:var(--accent-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
 
 /* ===== Buttons ===== */
@@ -333,11 +334,10 @@ label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 
 /* ===== Empty / loading / error ===== */
 .empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 24px;gap:10px}
-.empty .empty-icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);margin-bottom:4px}
-.empty h3{font-size:16px}
+.empty h3{font-size:18px}
 .empty p{color:var(--text-2);max-width:40ch;font-size:15px}
 .empty .btn{margin-top:8px}
-.empty.is-error .empty-icon{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.empty.is-error h3{color:var(--danger)}
 .skeleton{background:linear-gradient(90deg,var(--surface-2) 0%,var(--surface-3) 50%,var(--surface-2) 100%);background-size:200% 100%;animation:shimmer 1.2s linear infinite;border-radius:var(--r-xs)}
 @keyframes shimmer{to{background-position:-200% 0}}
 .sk-line{height:12px}.sk-title{height:16px;width:55%}.sk-card{height:178px;border-radius:var(--r-lg)}
@@ -354,6 +354,10 @@ label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 .banner .bt small{display:block;color:inherit;opacity:1;font-size:15px;margin-top:2px}
 .banner .btn-ghost{color:inherit}
 .banner .btn{margin:-6px 0}
+.banner .bt a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.banner.is-compact{align-items:center;padding:4px 8px 4px 16px}
+.banner.is-compact .icon{margin-top:0}
+.banner.is-compact .bt{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width: 900px){ .banner-slot{padding:0 32px} .banner{margin-top:16px} }
 .notice{display:flex;gap:12px;padding:12px 14px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--border);font-size:15px;color:var(--text-2)}
 .notice .icon{color:var(--text-3);margin-top:1px}
@@ -589,7 +593,7 @@ tr.is-top td:first-child{padding-left:12px}
 .podium-card .score{font-size:15px;color:var(--text-3);margin-top:2px}
 
 /* ===== Announcements / reports ===== */
-.ann{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--border)}
+.ann{display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-bottom:1px solid var(--border)}
 .ann:last-child{border-bottom:0}
 .ann .ann-icon{display:none}
 .ann.is-urgent .t p::before{content:"Urgent. ";font-weight:800}
@@ -985,10 +989,10 @@ const uid = (p) => p + Math.random().toString(36).slice(2, 9);
 function fmtTime(min, withSeconds = false) {
   const totalSec = Math.round(min * 60);
   let h = Math.floor(totalSec / 3600) % 24; const m = Math.floor(totalSec / 60) % 60; const s = totalSec % 60;
-  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12;
   return `${h}:${String(m).padStart(2, '0')}${withSeconds ? ':' + String(s).padStart(2, '0') : ''} ${ap}`;
 }
-const fmtShort = (min) => fmtTime(min).replace(' AM', ' am').replace(' PM', ' pm');
+const fmtShort = (min) => fmtTime(min);
 function fmtCountdown(sec) {
   sec = Math.max(0, Math.round(sec));
   const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
@@ -1150,11 +1154,11 @@ function pill(label, tone = 'neutral', extra = '') { return `<span class="pill p
 function pageHead(title, sub = '', actions = '') {
   return `<header class="page-head"><div class="titles"><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="actions">${actions}</div>` : ''}</header>`;
 }
-function emptyState({ icon: ic = 'info', title, body = '', action = '', error = false }) {
-  return `<div class="empty ${error ? 'is-error' : ''}" ${error ? 'role="alert"' : ''}><div class="empty-icon">${icon(ic, 'icon-lg')}</div><h3>${esc(title)}</h3>${body ? `<p>${body}</p>` : ''}${action}</div>`;
+function emptyState({ title, body = '', action = '', error = false }) {
+  return `<div class="empty ${error ? 'is-error' : ''}" ${error ? 'role="alert"' : ''}><h3>${esc(title)}</h3>${body ? `<p>${body}</p>` : ''}${action}</div>`;
 }
 function errorState(retryAction) {
-  return emptyState({ icon: 'wifiOff', error: true, title: 'Can’t reach the event server', body: 'Changes made on other devices aren’t showing. Check the venue Wi-Fi, then try again. Anything you enter now is kept on this device.', action: `<button class="btn btn-secondary" data-action="${retryAction}">${icon('reset')}Try again</button>` });
+  return emptyState({ error: true, title: 'Can’t reach the event server', body: 'Changes made on other devices aren’t showing. Check the venue Wi-Fi, then try again. Anything you enter now is kept on this device.', action: `<button class="btn btn-secondary" data-action="${retryAction}">${icon('reset')}Try again</button>` });
 }
 function tabs(items, active, action, label) {
   return `<div class="tabs" role="tablist" aria-label="${esc(label)}">${items.map((it) => `<button class="tab" role="tab" id="tab-${it.id}" aria-selected="${it.id === active}" aria-controls="panel-${action}" tabindex="${it.id === active ? 0 : -1}" data-action="${action}" data-value="${it.id}">${esc(it.label)}${it.count != null ? ` <span class="count">${it.count}</span>` : ''}</button>`).join('')}</div>`;
@@ -1313,8 +1317,9 @@ function renderShell() {
   <div class="app">
     <aside class="sidebar" aria-label="Main">
       <div class="sb-brand"><div><a class="brand-link" href="#" data-action="goHome" title="Back to the start"><strong>${esc(CONFIG.event.name)}</strong></a><span>${esc(CONFIG.event.subtitle)}</span></div></div>
+      <a class="nav-item sb-home" href="#home" data-action="showLanding">Back to the event page</a>
       <nav class="sb-nav" id="sb-nav" aria-label="Sections"></nav>
-      <div class="sb-foot"><p>${esc(CONFIG.event.date)}</p><p>${esc(CONFIG.event.venue)}</p><p style="margin-top:10px"><a href="#home" data-action="showLanding" style="color:var(--accent-text);font-weight:700">Event page</a></p></div>
+      <div class="sb-foot"><p>${esc(CONFIG.event.date)}</p><p>${esc(CONFIG.event.venue)}</p></div>
     </aside>
     <div class="main-col">
       <header class="topbar">
@@ -1475,8 +1480,16 @@ function visibleAnnouncements() {
   return state.announcements.filter((a) => !a.seeded || a.at <= nowMin()).sort((a, b) => (b.posted || 0) - (a.posted || 0) || b.at - a.at);
 }
 function renderBanner() {
-  const a = visibleAnnouncements().find((x) => !state.dismissed.includes(x.id));
-  $('#banner').innerHTML = a ? `<div class="banner ${a.level === 'urgent' ? 'is-urgent' : ''}" role="region" aria-label="Latest announcement">${icon(a.level === 'urgent' ? 'alert' : 'megaphone')}<div class="bt">${esc(a.text)}<small>Posted at ${fmtShort(a.at)} by the organizers</small></div><button class="btn btn-ghost btn-icon btn-sm" data-action="dismissBanner" data-id="${a.id}" aria-label="Dismiss announcement">${icon('x', 'icon-sm')}</button></div>` : '';
+  // Hidden on Announcements (the message is listed there). After someone has seen it
+  // and moved to another screen, it shrinks to one line that links to Announcements.
+  const a = state.route === 'announcements' ? null : visibleAnnouncements().find((x) => !state.dismissed.includes(x.id));
+  if (!a) { $('#banner').innerHTML = ''; return; }
+  state.seenBanners = state.seenBanners || [];
+  if (ui.bannerShown && ui.bannerShown.id === a.id && ui.bannerShown.route !== state.route && !state.seenBanners.includes(a.id)) { state.seenBanners.push(a.id); saveState(); }
+  const compact = state.seenBanners.includes(a.id);
+  if (!compact) ui.bannerShown = { id: a.id, route: state.route };
+  const text = compact ? `<a href="#announcements" data-action="go" data-value="announcements" title="${esc(a.text)}">${esc(a.text)}</a>` : `${esc(a.text)}<small>Posted at ${fmtShort(a.at)} by the organizers</small>`;
+  $('#banner').innerHTML = `<div class="banner ${a.level === 'urgent' ? 'is-urgent' : ''} ${compact ? 'is-compact' : ''}" role="region" aria-label="Latest announcement">${icon(a.level === 'urgent' ? 'alert' : 'megaphone')}<div class="bt">${text}</div><button class="btn btn-ghost btn-icon btn-sm" data-action="dismissBanner" data-id="${a.id}" aria-label="Dismiss announcement">${icon('x', 'icon-sm')}</button></div>`;
 }
 
 function renderScreen() {
@@ -1544,7 +1557,7 @@ function screenOverview() {
     ${attn.length ? `<ol class="rlist">${attn.map((a, i) => `
       <li><span class="cat ${a.tone !== 'accent' ? 'bad' : ''}">${esc(a.cat)}</span><div class="t"><strong>${esc(a.title)}</strong><span>${esc(a.sub)}</span></div>
       <button class="btn ${i === 0 && a.tone !== 'accent' ? 'btn-primary' : 'btn-secondary'}" data-action="${a.action}" data-value="${a.value}" data-id="${a.value}">${esc(a.label)}</button></li>`).join('')}</ol>`
-      : emptyState({ icon: 'checkCircle', title: 'All clear', body: 'Missing submissions, absent judges and overdue scores will show up here.' })}
+      : emptyState({ title: 'All clear', body: 'Missing submissions, absent judges and overdue scores will show up here.' })}
   </section>
   <section aria-labelledby="ov-nums" class="section-gap">
     <h2 id="ov-nums" class="eyebrow" style="margin-bottom:12px">The day so far</h2>
@@ -1558,7 +1571,7 @@ function screenOverview() {
   <div class="grid-2 even section-gap">
     <section aria-labelledby="ov-ann">
       <div class="rule-head"><h2 id="ov-ann">Announcements</h2><button class="btn btn-ghost btn-sm" data-action="go" data-value="announcements">View all</button></div>
-      ${anns.length ? anns.map((a) => annRow(a)).join('') : emptyState({ icon: 'megaphone', title: 'Nothing posted yet', body: 'Announcements appear as a banner for every role.' })}
+      ${anns.length ? anns.map((a) => annRow(a)).join('') : emptyState({ title: 'Nothing posted yet', body: 'Announcements appear as a banner for every role.' })}
     </section>
     <section aria-labelledby="ov-later">
       <div class="rule-head"><h2 id="ov-later">Rest of the day</h2><button class="btn btn-ghost btn-sm" data-action="go" data-value="schedule">Full schedule</button></div>
@@ -1714,9 +1727,9 @@ function checkinList() {
   if (ui.checkinFilter === 'partial') list = list.filter((t) => t.members.some((m) => !m.checkedIn));
   if (ui.checkinFilter === 'full') list = list.filter((t) => t.members.every((m) => m.checkedIn));
   if (!list.length) {
-    if (q) return `<div class="card">${emptyState({ icon: 'search', title: `No matches for “${ui.checkinQuery.trim()}”`, body: 'Try a first name, a team or a school. Walk-ins can be added from the Teams screen.', action: `<button class="btn btn-secondary" data-action="clearCheckinSearch">Clear search</button>` })}</div>`;
-    if (ui.checkinFilter === 'partial') return `<div class="card">${emptyState({ icon: 'checkCircle', title: 'Everyone is checked in', body: 'Every team member has arrived. Judges are on the other tab.' })}</div>`;
-    return `<div class="card">${emptyState({ icon: 'users', title: 'No teams yet', body: 'Add teams on the Teams screen and they’ll show up here.', action: `<button class="btn btn-primary" data-action="go" data-value="teams">Go to Teams</button>` })}</div>`;
+    if (q) return `<div class="card">${emptyState({ title: `No matches for “${ui.checkinQuery.trim()}”`, body: 'Try a first name, a team or a school. Walk-ins can be added from the Teams screen.', action: `<button class="btn btn-secondary" data-action="clearCheckinSearch">Clear search</button>` })}</div>`;
+    if (ui.checkinFilter === 'partial') return `<div class="card">${emptyState({ title: 'Everyone is checked in', body: 'Every team member has arrived. Judges are on the other tab.' })}</div>`;
+    return `<div class="card">${emptyState({ title: 'No teams yet', body: 'Add teams on the Teams screen and they’ll show up here.', action: `<button class="btn btn-primary" data-action="go" data-value="teams">Go to Teams</button>` })}</div>`;
   }
   return `<p class="sr-only">${list.length} teams shown</p><div class="ci-grid">${list.map(ciCard).join('')}</div>`;
 }
@@ -1776,7 +1789,7 @@ function screenTeams() {
         <td class="num" style="white-space:nowrap">${slotLabel(t, 1)}</td><td class="num" style="white-space:nowrap">${slotLabel(t, 2)}</td>
         <td>${subPill(t, 'paper')}</td><td>${subPill(t, 'slides')}</td><td>${subPill(t, 'video')}</td>
         <td class="numcell num">${t.members.filter((m) => m.checkedIn).length}/${t.members.length}</td></tr>`).join('')}</tbody></table></div>`
-      : emptyState({ icon: 'users', title: 'No teams yet', body: 'Add your first team to generate room assignments.', action: `<button class="btn btn-primary" data-action="addTeam">${icon('plus', 'icon-sm')}Add team</button>` })}
+      : emptyState({ title: 'No teams yet', body: 'Add your first team to generate room assignments.', action: `<button class="btn btn-primary" data-action="addTeam">${icon('plus', 'icon-sm')}Add team</button>` })}
   </section>`;
 }
 function openTeamDrawer(id) {
@@ -1872,14 +1885,14 @@ function screenJudging() {
         <div class="t"><strong>${esc(t.name)}</strong><span>${esc(t.school)}</span></div>
         ${pill(label, tone, tone === 'accent' ? 'pill-live' : '')}
         <button class="btn ${tone === 'accent' ? 'btn-primary' : 'btn-secondary'} btn-sm" data-action="openScoring" data-id="${t.id}" aria-label="${s && s.locked ? 'Review' : s ? 'Continue scoring' : 'Score'} ${esc(t.name)}">${s && s.locked ? 'Review' : s ? 'Continue' : 'Score'}</button></div>`;
-    }).join('') : emptyState({ icon: 'clipboard', title: `No presentations in ${room.name} this round`, body: 'If that looks wrong, ask the organizer desk to check the room grid.' })}
+    }).join('') : emptyState({ title: `No presentations in ${room.name} this round`, body: 'If that looks wrong, ask the organizer desk to check the room grid.' })}
   </section>
   <p class="help" style="margin-top:12px">Scores are normalized per judge, so use the full 1 to 10 range and stay consistent. Only the current round is shown.</p>`;
 }
 function scoringView(j) {
   const team = teamById(ui.scoringTeam); const round = ui.scoringRound;
   const back = `<button class="btn btn-ghost btn-sm" data-action="closeScoring" style="margin:-4px 0 12px -10px">${icon('chevronLeft', 'icon-sm')}Back to queue</button>`;
-  if (!team) return back + emptyState({ icon: 'alert', title: 'This team was removed', body: 'Go back to your queue to pick another presentation.' });
+  if (!team) return back + emptyState({ title: 'This team was removed', body: 'Go back to your queue to pick another presentation.' });
   if (ui.demoError) return `${back}<div class="card">${errorState('retry')}</div>`;
   if (!ui.scoringLoaded) return `${back}<div class="score-layout" aria-busy="true" aria-label="Loading scoresheet"><div class="card" style="padding:18px"><div class="skeleton" style="height:40px"></div><div class="skeleton" style="height:96px;margin:24px auto;width:70%"></div><div class="skeleton" style="height:48px"></div></div><div class="card" style="padding:18px">${CONFIG.rubric.map(() => `<div class="skeleton sk-title" style="margin-bottom:10px"></div><div class="skeleton" style="height:44px;margin-bottom:22px"></div>`).join('')}</div></div>`;
   const a = teamSlot(team, round);
@@ -1976,7 +1989,7 @@ function teamNextBand(t) {
 }
 function screenMyTeam() {
   const t = teamById(state.teamId) || state.teams[0];
-  if (!t) return emptyState({ icon: 'users', title: 'No teams yet', body: 'The organizers haven’t added any teams.' });
+  if (!t) return emptyState({ title: 'No teams yet', body: 'The organizers haven’t added any teams.' });
   const now = nowMin(); const wave = toMin(CONFIG.waves[t.wave]); const released = now >= wave;
   const firstPitch = slotStart(1, t.r1.slot);
   const picker = `<div class="field" style="min-width:220px"><label class="label" for="team-pick">Viewing as</label><select id="team-pick" class="select select-sm" data-change="setTeam">${teamOptions(t.id)}</select></div>`;
@@ -2048,7 +2061,7 @@ function screenResults() {
     <div class="stack">
       <section class="card card-flush" aria-labelledby="pj-h"><div class="card-head" style="padding-bottom:12px;border-bottom:1px solid var(--border)"><h2 id="pj-h">Judges not yet submitted</h2></div>
         ${pendingJudges.length ? `<div class="list-rows">${pendingJudges.map(({ j, n }) => `<div class="list-row"><div class="t"><strong>${esc(j.name)}</strong><span>${esc(roomById(j.room).name)}, ${n} overdue${j.checkedIn ? '' : ', not checked in'}</span></div><button class="btn btn-ghost btn-sm" data-action="remindJudge" data-id="${j.id}">${icon('send', 'icon-sm')}Remind</button></div>`).join('')}</div>`
-          : `<div class="card-body">${emptyState({ icon: 'checkCircle', title: 'Every finished slot is scored', body: 'Judges appear here when a presentation has ended and their score isn’t locked.' })}</div>`}
+          : `<div class="card-body">${emptyState({ title: 'Every finished slot is scored', body: 'Judges appear here when a presentation has ended and their score isn’t locked.' })}</div>`}
       </section>
       <section class="card" aria-labelledby="aw-h"><div class="card-head"><h2 id="aw-h">Awards</h2></div><div class="card-body stack">
         <div><h3 style="margin-bottom:10px">Top Deliverable votes</h3>${tally(dv, (k) => hidden ? 'Hidden team' : esc((teamById(k) || {}).name || 'Removed team'), 'No votes yet.')}</div>
@@ -2138,7 +2151,7 @@ function screenFinals() {
       <div class="card-body">${cands.length ? `<div class="stack-sm">${cands.map((r) => { const on = chosen.includes(r.team.id); const dis = !on && (chosen.length >= max || !r.eligible);
         return `<label class="check" style="padding:8px 0;border-bottom:1px solid var(--border)"><input type="checkbox" id="fin-${r.team.id}" data-change="toggleFinalist" data-id="${r.team.id}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}>
           <span style="flex:1;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="num faint" style="width:22px">${r.rank}</span><strong style="font-weight:600">${esc(r.team.name)}</strong><span class="faint" style="font-size:15px">${(r.z >= 0 ? '+' : '') + r.z.toFixed(2)}</span><span class="spacer"></span>${r.eligible ? '' : pill('No slides', 'danger')}</span></label>`; }).join('')}</div>`
-        : emptyState({ icon: 'clipboard', title: 'No locked scores yet', body: 'Finalists can be chosen once preliminary scores are in.' })}</div></section>
+        : emptyState({ title: 'No locked scores yet', body: 'Finalists can be chosen once preliminary scores are in.' })}</div></section>
 
     <section class="card" aria-labelledby="fs2"><div class="card-head"><span class="step-num ${fr.complete ? 'done' : ''}">${fr.complete ? icon('check', 'icon-sm') : '2'}</span><h2 id="fs2">Finals scoresheet</h2><span class="sub">${fr.entered} of ${fr.needed} entered</span>
       <div class="right">${chosen.length ? `<button class="btn btn-ghost btn-sm" data-action="fillFinals">Fill demo scores</button>` : ''}</div></div>
@@ -2147,7 +2160,7 @@ function screenFinals() {
           <thead><tr><th scope="col">Judge</th>${fr.list.map((r) => `<th scope="col" class="numcell">${esc(r.team.name)}</th>`).join('')}</tr></thead>
           <tbody>${fr.panel.map((j) => `<tr><th scope="row" style="position:static;font-size:15px;color:var(--text);font-weight:550">${esc(j.name)}<span class="faint" style="display:block;font-weight:400;font-size:15px">${esc(j.title)}</span></th>${fr.list.map((r) => { const v = state.finalsScores[`${j.id}|${r.team.id}`];
             return `<td class="numcell"><input class="input num" type="number" inputmode="numeric" min="0" max="${CONFIG.finals.maxScore}" value="${v ?? ''}" data-input="finalsScore" data-j="${j.id}" data-t="${r.team.id}" aria-label="${esc(j.name)} score for ${esc(r.team.name)}"></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`
-        : emptyState({ icon: 'flag', title: 'Pick finalists first', body: 'The scoresheet appears once at least one finalist is selected.' })}</div></section>
+        : emptyState({ title: 'Pick finalists first', body: 'The scoresheet appears once at least one finalist is selected.' })}</div></section>
 
     <section class="card" aria-labelledby="fs3"><div class="card-head"><span class="step-num">3</span><h2 id="fs3">Final ranking</h2></div><div class="card-body" id="finals-rank">${finalsRankHtml()}</div></section>
   </div>`;
@@ -2174,7 +2187,7 @@ function screenAnnouncements() {
         <div class="btn-row" style="margin-top:20px"><button class="btn btn-primary" type="submit">${icon('send', 'icon-sm')}Post announcement</button></div>
       </form></div></section>` : ''}
     <section class="card card-flush" aria-labelledby="ann-list" style="${org ? '' : 'max-width:760px'}"><div class="card-head" style="padding-bottom:12px;border-bottom:1px solid var(--border)"><h2 id="ann-list">Posted</h2><span class="sub">${list.length}</span></div>
-      ${list.length ? list.map((a) => annRow(a, org)).join('') : emptyState({ icon: 'megaphone', title: 'No announcements yet', body: org ? 'Write one on the left. It shows up instantly for judges, teams and the public.' : 'You’ll see updates here and as a banner at the top.' })}
+      ${list.length ? list.map((a) => annRow(a, org)).join('') : emptyState({ title: 'No announcements yet', body: org ? 'Write one on the left. It shows up instantly for judges, teams and the public.' : 'You’ll see updates here and as a banner at the top.' })}
     </section>
   </div>`;
 }
@@ -2203,7 +2216,7 @@ function screenIntegrity() {
       <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:4px"><strong>${t ? esc(t.name) : 'General'}</strong>${r.status === 'open' ? pill('Open', 'warning') : pill('Resolved', 'success')}<span class="faint" style="font-size:15px">${fmtShort(r.at)}</span></div>
       <p>${esc(r.description)}</p>${r.contact ? `<small>Contact: ${esc(r.contact)}</small>` : '<small>No contact left</small>'}</div>
       <button class="btn ${r.status === 'open' ? 'btn-secondary' : 'btn-ghost'} btn-sm" data-action="toggleReport" data-id="${r.id}">${r.status === 'open' ? 'Mark resolved' : 'Reopen'}</button></div>`; }).join('')
-    : emptyState({ icon: 'inbox', title: 'No reports', body: 'When someone files a report it lands here.' })}</section>`}
+    : emptyState({ title: 'No reports', body: 'When someone files a report it lands here.' })}</section>`}
   </div>`;
 }
 
