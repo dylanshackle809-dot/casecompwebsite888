@@ -18,9 +18,11 @@
      bright orange for "now", crimson only for problems. */
   --bg:#FBF7F3; --surface:#FFFFFF; --surface-2:#F6EFE8; --surface-3:#EADFD5;
   --border:#E6DDD5; --border-strong:#8F7E71;
-  --text:#1C1410; --text-2:#4D4038; --text-3:#66574D;
+  --text:#1C1410; --text-2:#4D4038; --text-3:#6B5D52;
   --accent:#C2410C; --accent-hover:#9A3412; --accent-soft:#FFEBDC; --accent-text:#9A3412; --on-accent:#FFFFFF;
   --now:#FF8A3D; --on-now:#1C1410;
+  --brand-grad:linear-gradient(90deg,#C2410C 0%,#A8380A 100%);   /* top bars */
+  --now-grad:linear-gradient(135deg,#FF8A3D 0%,#F5731F 100%);     /* "now" blocks */
   --success:#1D6B43; --success-soft:#E6F2EA;
   --warning:#9F1239; --warning-soft:#FCE7EC;
   --danger:#9F1239; --danger-soft:#FCE7EC;
@@ -63,7 +65,7 @@ a{color:var(--accent-text)}
 .sidebar{display:none}
 .main-col{min-width:0;display:flex;flex-direction:column;min-height:100vh}
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;height:var(--topbar);display:flex;align-items:center;gap:8px;padding:0 12px;
-  background:var(--accent);color:var(--on-accent);border-bottom:2px solid var(--text)}
+  background:var(--brand-grad);color:var(--on-accent);border-bottom:2px solid var(--text)}
 .topbar :focus-visible{outline-color:var(--on-accent)}
 .topbar .brand-mobile{display:flex;align-items:center;font-weight:800;font-size:22px;font-stretch:75%;letter-spacing:.02em;text-transform:uppercase;margin-right:auto;white-space:nowrap}
 .brand-link{color:inherit;text-decoration:none}
@@ -182,7 +184,7 @@ a{color:var(--accent-text)}
 .pill-success{color:var(--text)}
 .pill-warning,.pill-danger{color:var(--danger);font-weight:800}
 .pill-neutral{color:var(--text-2);font-weight:500}
-.pill-accent{background:var(--now);color:var(--on-now);padding:3px 8px;border-radius:3px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.pill-accent{background:var(--now-grad);color:var(--on-now);padding:3px 8px;border-radius:3px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 
 /* ===== Sections (formerly cards): a heavy rule on top, no box ===== */
@@ -217,7 +219,7 @@ label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 .stat-note{font-size:16px;color:var(--text-2);margin-top:8px}
 
 /* "Now" band: the one bright-orange block per screen */
-.now-band{background:var(--now);color:var(--on-now);border-radius:4px;padding:22px 24px;display:grid;gap:20px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-bottom:40px}
+.now-band{background:var(--now-grad);color:var(--on-now);border-radius:4px;padding:22px 24px;display:grid;gap:20px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-bottom:40px}
 .now-band .kicker{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .now-band .big{font-size:40px;font-weight:800;font-stretch:75%;line-height:1.05;margin-top:6px}
 .now-band .huge{font-size:64px;font-weight:800;font-stretch:72%;line-height:1;margin-top:8px}
@@ -432,7 +434,7 @@ label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 .tl-item.is-now .tl-dot{background:var(--now);border-color:var(--text);box-shadow:none}
 .tl-item.is-deadline .tl-dot{border-radius:2px;transform:rotate(45deg);border-color:var(--danger)}
 .tl-body{padding:12px 16px 14px;margin:4px 0;border-radius:4px;border:0;border-bottom:1px solid var(--border);transition:background var(--dur) var(--ease)}
-.tl-item.is-now .tl-body{background:var(--now);color:var(--on-now);border-bottom-color:transparent}
+.tl-item.is-now .tl-body{background:var(--now-grad);color:var(--on-now);border-bottom-color:transparent}
 .tl-item.is-now .tl-body p,.tl-item.is-now .tl-body .faint{color:var(--on-now)}
 .tl-item.is-now .tl-body h3{font-size:22px;font-stretch:85%;font-weight:800}
 .tl-item.is-now .pill-accent{background:var(--on-now);color:var(--now)}
@@ -466,7 +468,7 @@ button.slot:hover{border-color:var(--border-strong);background:var(--surface-2)}
 .slot.is-empty{border-style:dashed;background:transparent;color:var(--text-3);justify-content:center}
 .slot.is-dim{opacity:.4}
 .slot.is-match{border-color:var(--text);box-shadow:inset 0 0 0 2px var(--text)}
-.slot.is-now{background:var(--now);color:var(--on-now);border-color:var(--now)}
+.slot.is-now{background:var(--now-grad);color:var(--on-now);border-color:var(--now)}
 .slot.is-now span{color:var(--on-now)}
 .slot.is-picked{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
 tr.is-now-row .time-col{color:var(--text);font-weight:800}
@@ -481,7 +483,7 @@ tr.is-now-row .time-col{color:var(--text);font-weight:800}
 .queue-item .t{flex:1 1 150px;min-width:0}
 .queue-item .t strong{display:block;font-weight:600;font-size:15px}
 .queue-item .t span{font-size:15px;color:var(--text-3)}
-.queue-item.is-now{background:var(--now);color:var(--on-now);padding-left:14px;padding-right:14px;border-radius:4px;border-bottom-color:transparent}
+.queue-item.is-now{background:var(--now-grad);color:var(--on-now);padding-left:14px;padding-right:14px;border-radius:4px;border-bottom-color:transparent}
 .queue-item.is-now .t span,.queue-item.is-now .qtime small{color:var(--on-now)}
 .queue-item.is-now .pill-accent{background:var(--on-now);color:var(--now)}
 .queue-item.is-now .btn-primary{background:var(--on-now);color:var(--now)}
@@ -555,7 +557,7 @@ tr.is-top td:first-child{padding-left:12px}
 .reveal-top .btn{color:#E0D3C8;text-transform:none;letter-spacing:0}
 .reveal-top .btn:hover{background:rgba(255,255,255,.08);color:#fff}
 .reveal-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
-.reveal-kicker{display:inline-block;font-size:clamp(18px,2.2vw,32px);background:#FF8A3D;color:#1C1410;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 16px;border-radius:4px}
+.reveal-kicker{display:inline-block;font-size:clamp(18px,2.2vw,32px);background:linear-gradient(135deg,#FF8A3D 0%,#F5731F 100%);color:#1C1410;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 16px;border-radius:4px}
 .reveal-title{font-size:clamp(56px,12vw,220px);font-weight:800;font-stretch:68%;line-height:.95;margin-top:24px}
 .reveal-sub{font-size:clamp(18px,2.4vw,36px);color:#E0D3C8;margin-top:20px}
 .reveal-stage>*{animation:revealin 520ms var(--ease) both}
@@ -617,6 +619,74 @@ tr.is-top td:first-child{padding-left:12px}
 .nn-next{display:flex;gap:12px;align-items:center;padding-top:14px;margin-top:16px;border-top:1px solid var(--border)}
 .nn-next .t{flex:1;min-width:0}
 .nn-next .t small{display:block;font-size:15px;color:var(--text-3)}
+
+/* ===== Landing page: the public front door (editorial poster) ===== */
+[hidden]{display:none !important}
+.lp{background:var(--bg);color:var(--text);min-height:100vh}
+.lp :focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.lp-wrap{max-width:1440px;margin:0 auto;padding:0 64px}
+@media (max-width: 760px){ .lp-wrap{padding:0 20px} }
+.lp-head{background:var(--brand-grad);color:#FFFFFF}
+.lp-head :focus-visible{outline-color:#FFFFFF}
+.lp-head .lp-wrap{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.lp-mark{display:flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:#FFFFFF;font-weight:800;font-stretch:72%;font-size:30px;letter-spacing:.06em}
+.lp-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lp-nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none}
+.lp-nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.lp-nav .lp-cta{min-height:44px;margin-left:12px;padding:0 18px;border:2px solid #FFFFFF;background:none;color:#FFFFFF;font-size:15px;font-weight:700}
+.lp-nav .lp-cta:hover{background:#FFFFFF;color:var(--accent)}
+@media (max-width: 640px){ .lp-nav a{display:none} .lp-nav .lp-cta{margin-left:0;padding:0 12px;white-space:nowrap} .lp-head .lp-wrap{flex-wrap:nowrap} .lp-mark{font-size:24px} }
+.lp-hero{display:flex;flex-wrap:wrap;border-bottom:2px solid var(--text)}
+.lp-hero-copy{flex:1 1 600px;min-width:0;padding:56px 56px 56px 0;display:flex;flex-direction:column;gap:32px;container-type:inline-size}
+@media (max-width: 760px){ .lp-hero-copy{padding:36px 0;gap:24px} }
+.lp-kicker{font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
+.lp-title{margin:0;font-weight:800;font-stretch:72%;font-size:min(184px,19cqi);line-height:.82;letter-spacing:-.02em;text-transform:uppercase}
+.lp-case{max-width:22ch;font-weight:800;font-stretch:80%;font-size:clamp(28px,3.2vw,44px);line-height:1.05}
+.lp-facts{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:16px 24px;border-top:2px solid var(--text);padding-top:14px;font-size:16px;line-height:1.4}
+.lp-facts dt{font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+.lp-facts dd{margin:4px 0 0;font-weight:600}
+.lp-actions{display:flex;gap:12px;flex-wrap:wrap}
+.lp-btn{display:inline-flex;align-items:center;min-height:56px;padding:0 28px;border:2px solid var(--accent);border-radius:0;background:var(--accent);color:#FFFFFF;font-size:18px;font-weight:700;text-decoration:none}
+.lp-btn:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.lp-btn.ghost{background:transparent;border-color:var(--text);color:var(--text)}
+.lp-btn.ghost:hover{background:var(--text);color:#FFFFFF}
+.lp-date{flex:0 1 520px;min-width:0;background:var(--now-grad);color:var(--on-now);padding:40px 40px 36px;display:flex;flex-direction:column;justify-content:space-between}
+@media (max-width: 760px){ .lp-date{flex-basis:100%;margin:0 -20px;padding:24px 20px} .lp-date .lp-date-top{font-size:30px;gap:16px} }
+.lp-date-top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--on-now);padding-bottom:12px;font-weight:800;font-stretch:72%;font-size:44px;line-height:1;text-transform:uppercase}
+.lp-day{font-weight:800;font-stretch:72%;font-size:clamp(220px,28vw,440px);line-height:.78;letter-spacing:-.04em;margin:24px 0}
+.lp-date-foot{border-top:2px solid var(--on-now);padding-top:12px;display:flex;justify-content:space-between;gap:12px;font-size:16px;font-weight:700}
+.lp-sec{padding-top:96px}
+.lp-sec-in{display:flex;flex-wrap:wrap;gap:24px 48px}
+.lp-h2{flex:0 1 380px;min-width:0;margin:0;font-weight:800;font-stretch:72%;font-size:clamp(52px,6vw,88px);line-height:.88;text-transform:uppercase}
+.lp-side{flex:0 1 380px;min-width:0}
+.lp-side .lp-h2{display:block}
+.lp-side p{margin-top:16px;font-size:16px;color:var(--text-2)}
+.lp-body{flex:1 1 600px;min-width:0}
+.lp-runs{list-style:none;margin:0;padding:0;border-top:2px solid var(--text);border-bottom:2px solid var(--text)}
+.lp-runs li{display:grid;grid-template-columns:120px 1fr;align-items:baseline;gap:24px;padding:14px 0;border-bottom:1px solid var(--border)}
+.lp-runs li:last-child{border-bottom:0}
+.lp-runs .t{font-weight:800;font-stretch:72%;font-size:36px}
+.lp-runs .e{font-size:22px;font-weight:600}
+.lp-runs .e span{font-weight:400;color:var(--text-2)}
+@media (max-width: 640px){ .lp-runs li{grid-template-columns:76px 1fr;gap:14px} .lp-runs .t{font-size:28px} .lp-runs .e{font-size:18px} }
+.lp-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px 40px}
+.lp-steps li{border-top:2px solid var(--text);padding-top:14px}
+.lp-steps .n{display:block;font-size:15px;font-weight:700;letter-spacing:.1em;color:var(--accent-text)}
+.lp-steps p{margin-top:8px;font-size:22px;line-height:1.35}
+.lp-awards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+@media (max-width: 640px){ .lp-awards{gap:20px} }
+.lp-awards li{border-top:2px solid var(--text);padding-top:12px;font-weight:800;font-stretch:75%;font-size:clamp(20px,2.4vw,32px);line-height:1;text-transform:uppercase}
+.lp-awards li.place{font-stretch:72%;font-size:clamp(48px,5vw,72px);line-height:.9;text-transform:none}
+.lp-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px}
+.lp-role{display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:140px;padding:14px 0 16px;border:0;border-top:2px solid var(--text);border-bottom:2px solid var(--text);background:none;color:var(--text);text-align:left}
+.lp-role b{font-weight:800;font-stretch:75%;font-size:48px;line-height:1;text-transform:uppercase}
+.lp-role span{font-size:16px;color:var(--text-2)}
+.lp-role:hover{background:var(--surface)}
+.lp-role:hover b{color:var(--accent-text)}
+.lp-foot{padding:112px 0 64px}
+.lp-foot .lp-wrap>div{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;border-top:2px solid var(--text);padding-top:16px;font-size:15px;color:var(--text-2)}
+.lp-foot b{font-weight:800;font-stretch:72%;font-size:20px;letter-spacing:.06em;color:var(--text)}
+.role-exit{border-top:1px solid var(--border);border-radius:0;margin-top:4px;text-decoration:none}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
@@ -819,7 +889,7 @@ function buildSeedState() {
   const reports = SEED.reports.map((p, i) => ({ id: 'r' + i, teamId: (teams.find((t) => t.name === p.team) || {}).id || '', description: p.description, contact: p.contact, at: toMin(p.at), status: p.status }));
   return {
     v: 1,
-    role: 'organizer', route: 'overview',
+    role: 'organizer', route: 'overview', landing: true,
     clockSec: toMin(CONFIG.clock.start) * 60, clockRunning: true,
     judgeId: 'j01', teamId: 't01',
     teams, judges, scores, announcements, dismissed: [], reports,
@@ -1223,6 +1293,7 @@ const labelFor = (id) => (id === 'integrity' && state.role === 'organizer') ? 'I
 const tabLabel = (id) => ({ overview: 'Home', announcements: 'News', integrity: state.role === 'organizer' ? 'Integrity' : 'Report' })[id] || labelFor(id); // short names for the phone tab bar
 
 function go(route, { focus = true } = {}) {
+  if (state.landing) { state.landing = false; $('#landing').hidden = true; $('.app').hidden = false; }
   if (!routesFor(state.role).includes(route)) route = routesFor(state.role)[0];
   state.route = route;
   ui.scoringTeam = null; ui.swapMode = false; ui.swapPick = null;
@@ -1238,11 +1309,12 @@ function go(route, { focus = true } = {}) {
    ===================================================================== */
 function renderShell() {
   $('#app').innerHTML = `
+  <div id="landing" class="lp" hidden></div>
   <div class="app">
     <aside class="sidebar" aria-label="Main">
       <div class="sb-brand"><div><a class="brand-link" href="#" data-action="goHome" title="Back to the start"><strong>${esc(CONFIG.event.name)}</strong></a><span>${esc(CONFIG.event.subtitle)}</span></div></div>
       <nav class="sb-nav" id="sb-nav" aria-label="Sections"></nav>
-      <div class="sb-foot"><p>${esc(CONFIG.event.date)}</p><p>${esc(CONFIG.event.venue)}</p></div>
+      <div class="sb-foot"><p>${esc(CONFIG.event.date)}</p><p>${esc(CONFIG.event.venue)}</p><p style="margin-top:10px"><a href="#home" data-action="showLanding" style="color:var(--accent-text);font-weight:700">Event page</a></p></div>
     </aside>
     <div class="main-col">
       <header class="topbar">
@@ -1265,6 +1337,98 @@ function renderShell() {
   </div>`;
 }
 
+/* =====================================================================
+   LANDING PAGE — the public front door. "Open the event app" and the
+   role links drop people into the app; #home brings them back.
+   ===================================================================== */
+function landingHtml() {
+  const ev = CONFIG.event;
+  const d = new Date(ev.date.replace(/^\w+,\s*/, ''));
+  const dow = d.toLocaleDateString('en-US', { weekday: 'short' }), mon = d.toLocaleDateString('en-US', { month: 'short' });
+  const clock = (m) => fmtShort(m).replace(/ [ap]m$/, '');
+  const schools = new Set(state.teams.map((t) => t.school)).size;
+  const size = Math.max(...state.teams.map((t) => t.members.length));
+  const sched = scheduleItems().filter((i) => !i.deadline);
+  const extra = { pres: `${CONFIG.rounds.length} judged rounds, ${CONFIG.rooms.length} rooms`, closing: `top ${CONFIG.finals.count} present live` };
+  const places = CONFIG.awards.filter((a) => /^\d/.test(a)).map((a) => a.split(' ')[0]);
+  const special = CONFIG.awards.filter((a) => !/^\d/.test(a));
+  const roleText = { team: 'Your room and presentation slot', judge: 'Your panel, room and teams', organizer: 'Run of show and every room' };
+  return `
+  <header class="lp-head"><div class="lp-wrap">
+    <button class="lp-mark" data-action="landingTop">${esc(ev.name.toUpperCase())}</button>
+    <nav class="lp-nav" aria-label="Event page">
+      <a href="#l-schedule">Schedule</a><a href="#l-format">Format</a><a href="#l-awards">Awards</a>
+      <button class="lp-cta" data-action="enterApp">Open the event app</button>
+    </nav>
+  </div></header>
+  <main class="lp-main">
+    <section class="lp-wrap" aria-labelledby="lp-title">
+      <div class="lp-hero">
+        <div class="lp-hero-copy">
+          <p class="lp-kicker">${esc(ev.subtitle)} · One day</p>
+          <h1 class="lp-title" id="lp-title">${esc(ev.name)}</h1>
+          <p class="lp-case">${esc(ev.caseTitle)}</p>
+          <dl class="lp-facts">
+            <div><dt>When</dt><dd class="num">${esc(ev.date)} · from ${clock(sched[0].s)}</dd></div>
+            <div><dt>Where</dt><dd>${esc(ev.venue)}</dd></div>
+            <div><dt>Who</dt><dd>${state.teams.length} teams of ${size} from ${schools} schools</dd></div>
+          </dl>
+          <div class="lp-actions">
+            <a class="lp-btn" href="#l-schedule">View the schedule</a>
+            <button class="lp-btn ghost" data-action="enterApp">Open the event app</button>
+          </div>
+        </div>
+        <div class="lp-date" role="img" aria-label="${esc(ev.date)}">
+          <div class="lp-date-top" aria-hidden="true"><span>${dow}</span><span>${mon}</span><span class="num">${d.getFullYear()}</span></div>
+          <div class="lp-day num" aria-hidden="true">${d.getDate()}</div>
+          <div class="lp-date-foot num" aria-hidden="true"><span>${clock(sched[0].s)} ${esc(sched[0].title)}</span><span>${clock(sched[sched.length - 1].s)} Finals, live</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-wrap lp-sec" id="l-schedule" aria-labelledby="lp-sched-h"><div class="lp-sec-in">
+      <div class="lp-side"><h2 class="lp-h2" id="lp-sched-h">The day at a glance</h2><p>${esc(ev.date)} · All times Pacific</p></div>
+      <ol class="lp-body lp-runs num">${sched.map((i) => `<li><span class="t">${clock(i.s)}</span><span class="e">${esc(i.title)}${extra[i.id] ? ` <span>· ${esc(extra[i.id])}</span>` : ''}</span></li>`).join('')}</ol>
+    </div></section>
+
+    <section class="lp-wrap lp-sec" id="l-format" aria-labelledby="lp-format-h"><div class="lp-sec-in">
+      <h2 class="lp-h2" id="lp-format-h">How it works</h2>
+      <ol class="lp-body lp-steps">
+        <li><span class="n">01</span><p><strong>${state.teams.length} teams of ${size}</strong> from ${schools} schools take on one case.</p></li>
+        <li><span class="n">02</span><p>The case is released in ${CONFIG.waves.length} staggered waves, then teams present across <strong>${CONFIG.rooms.length} rooms</strong>.</p></li>
+        <li><span class="n">03</span><p><strong>${CONFIG.rounds.length} judged rounds</strong>, each a ${CONFIG.slot.pitch}-minute pitch and ${CONFIG.slot.qa} minutes of Q&amp;A.</p></li>
+        <li><span class="n">04</span><p>The <strong>top ${CONFIG.finals.count}</strong> present again, live, at the closing ceremony.</p></li>
+      </ol>
+    </div></section>
+
+    <section class="lp-wrap lp-sec" id="l-awards" aria-labelledby="lp-awards-h"><div class="lp-sec-in">
+      <h2 class="lp-h2" id="lp-awards-h">${CONFIG.awards.length} awards</h2>
+      <ul class="lp-body lp-awards">${places.map((a) => `<li class="place">${esc(a)}</li>`).join('')}${special.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
+    </div></section>
+
+    <section class="lp-wrap lp-sec" aria-labelledby="lp-roles-h"><div class="lp-sec-in">
+      <div class="lp-side"><h2 class="lp-h2" id="lp-roles-h">I’m a…</h2><p>Judges come from local nonprofits, small businesses, city planning and investors.</p></div>
+      <div class="lp-body lp-roles">${['team', 'judge', 'organizer'].map((r) => `<button class="lp-role" data-action="enterApp" data-role="${r}"><b>${esc(ROLES.find((x) => x.id === r).label)}</b><span>${roleText[r]}</span></button>`).join('')}</div>
+    </div></section>
+  </main>
+  <footer class="lp-foot"><div class="lp-wrap"><div>
+    <p><b>${esc(ev.name.toUpperCase())}</b> · ${esc(ev.subtitle)}</p>
+    <p class="num">${esc(ev.date)} · ${esc(ev.venue)}</p>
+  </div></div></footer>`;
+}
+function showLanding() {
+  state.landing = true; saveState();
+  const l = $('#landing'); l.innerHTML = landingHtml(); l.hidden = false; $('.app').hidden = true;
+  if (location.hash !== '#home') history.replaceState(null, '', '#home');
+  document.title = `${CONFIG.event.name} · ${CONFIG.event.subtitle}`;
+  window.scrollTo(0, 0);
+  const h = $('#lp-title'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+}
+function enterApp(role, route) {
+  if (role && role !== state.role && ROLES.some((r) => r.id === role)) { state.role = role; ui.scoringTeam = null; }
+  go(route && routesFor(state.role).includes(route) ? route : routesFor(state.role)[0]);
+}
+
 function renderChrome() {
   const open = state.reports.filter((r) => r.status === 'open').length;
   $('#sb-nav').innerHTML = NAV[state.role].map(([group, ids]) => `${group ? `<div class="sb-group">${esc(group)}</div>` : ''}${ids.map((id) => `
@@ -1277,7 +1441,7 @@ function renderChrome() {
   const cur = ROLES.find((r) => r.id === state.role);
   $('#role-switch').innerHTML = `<div class="role-menu">
     <button class="role-btn" id="role-btn" data-action="toggleRoleMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="role-list"><span class="lbl">View as</span><b>${esc(cur.label)}</b>${icon('chevronDown', 'icon-sm')}</button>
-    <div class="popover role-list" id="role-list" role="menu" aria-label="View as">${ROLES.map((r) => `<button class="role-opt" role="menuitemradio" aria-checked="${state.role === r.id}" tabindex="-1" data-action="setRole" data-value="${r.id}"><b>${esc(r.label)}</b><span>${esc(r.desc)}</span></button>`).join('')}</div></div>`;
+    <div class="popover role-list" id="role-list" role="menu" aria-label="View as">${ROLES.map((r) => `<button class="role-opt" role="menuitemradio" aria-checked="${state.role === r.id}" tabindex="-1" data-action="setRole" data-value="${r.id}"><b>${esc(r.label)}</b><span>${esc(r.desc)}</span></button>`).join('')}<a class="role-opt role-exit" role="menuitem" tabindex="-1" href="#home" data-action="showLanding"><b>Event page</b><span>Back to the public landing page</span></a></div></div>`;
   ui.roleMenu = false;
   document.title = `${labelFor(state.route)} · ${CONFIG.event.name}`;
   renderPopover(); renderRail(); renderBanner(); updateLive();
@@ -2057,6 +2221,9 @@ const actions = {
   },
   setRole: (el) => setRole(el.dataset.value, '#role-btn'),
   toggleRoleMenu: () => setRoleMenu(!ui.roleMenu),
+  showLanding: () => { closeAllOverlays(); setRoleMenu(false); setPopover(false); showLanding(); },
+  enterApp: (el) => enterApp(el.dataset.role),
+  landingTop: () => window.scrollTo(0, 0),
   goHome: () => { closeAllOverlays(); setPopover(false); go(routesFor(state.role)[0]); },
   togglePopover: () => setPopover(!ui.popover),
   toggleClock: (el) => { state.clockRunning = !state.clockRunning; saveState(); renderPopover(); updateLive(); const sb = $('#sched-clock-toggle'); if (sb) sb.innerHTML = state.clockRunning ? icon('pause', 'icon-sm') + 'Pause clock' : icon('play', 'icon-sm') + 'Resume clock'; const again = el.id ? $('#' + el.id) : null; again && again.focus(); },
@@ -2325,7 +2492,12 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === '/' && state.route === 'checkin' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalStack.length) { const s = $('#ci-search'); if (s) { e.preventDefault(); s.focus(); } }
 });
-window.addEventListener('hashchange', () => { const r = location.hash.replace(/^#\/?/, ''); if (SCREENS[r] && r !== state.route) go(r); });
+window.addEventListener('hashchange', () => {
+  const r = location.hash.replace(/^#\/?/, '');
+  if (r === 'home') { if ($('#landing').hidden) showLanding(); return; }
+  if (!SCREENS[r]) return; // in-page anchors on the landing page
+  if (state.landing) enterApp(state.role, r); else if (r !== state.route) go(r);
+});
 
 /* =====================================================================
    INIT & CLOCKS
@@ -2342,6 +2514,7 @@ function init() {
   const fromHash = location.hash.replace(/^#\/?/, '');
   if (SCREENS[fromHash] && routesFor(state.role).includes(fromHash)) state.route = fromHash;
   renderShell(); renderChrome(); renderScreen();
+  if (fromHash === 'home' || (!SCREENS[fromHash] && state.landing !== false)) showLanding();
   lastMinute = Math.floor(state.clockSec / 60);
   setInterval(() => {
     if (state.clockRunning) state.clockSec = Math.min(state.clockSec + 1, toMin(CONFIG.clock.max) * 60);
