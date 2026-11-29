@@ -66,6 +66,8 @@ a{color:var(--accent-text)}
   background:var(--accent);color:var(--on-accent);border-bottom:2px solid var(--text)}
 .topbar :focus-visible{outline-color:var(--on-accent)}
 .topbar .brand-mobile{display:flex;align-items:center;font-weight:800;font-size:22px;font-stretch:75%;letter-spacing:.02em;text-transform:uppercase;margin-right:auto;white-space:nowrap}
+.brand-link{color:inherit;text-decoration:none}
+.brand-link:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 .topbar .btn-ghost{color:var(--on-accent)}
 .topbar .btn-ghost:hover:not(:disabled){background:color-mix(in srgb, var(--on-accent) 15%, transparent);color:var(--on-accent)}
 .topbar-right{display:flex;align-items:center;gap:16px;margin-left:auto;min-width:0}
@@ -73,20 +75,30 @@ a{color:var(--accent-text)}
 .topbar-now{display:none;min-width:0;flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topbar-now b{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-right:8px}
 @media (min-width: 1100px){ .topbar-now{display:block} .topbar-now[hidden]{display:none} }
-.role-pick{display:flex;align-items:center;gap:8px}
-.role-pick label{font-size:15px;white-space:nowrap}
-@media (max-width: 640px){ .role-pick label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)} }
-.topbar .role-select{width:auto;min-height:44px;padding:0 36px 0 12px;font-size:16px;font-weight:700;background-color:transparent;color:var(--on-accent);border:1.5px solid var(--on-accent);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
-.topbar .role-select:hover{border-color:var(--on-accent);background-color:color-mix(in srgb, var(--on-accent) 15%, transparent)}
-.topbar .role-select:focus-visible{border-color:var(--on-accent);box-shadow:none;outline:3px solid var(--on-accent);outline-offset:2px}
-.topbar .role-select option{color:#1C1410;background:#FFFFFF}
+/* "View as" role menu */
+.role-menu{position:relative}
+.role-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1.5px solid var(--on-accent);border-radius:var(--r);background:transparent;color:var(--on-accent);font-size:16px;white-space:nowrap}
+.role-btn .lbl{font-size:15px}
+.role-btn b{font-weight:800}
+.role-btn:hover{background:color-mix(in srgb, var(--on-accent) 15%, transparent)}
+.role-btn .icon{transition:transform var(--dur) var(--ease)}
+.role-btn[aria-expanded="true"] .icon{transform:rotate(180deg)}
+@media (max-width: 640px){ .role-btn .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)} }
+.role-list{width:min(300px,calc(100vw - 24px));padding:6px;border-top:2px solid var(--text);color:var(--text)}
+.role-opt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-height:52px;padding:8px 10px 8px 28px;border:0;border-radius:var(--r-xs);background:none;color:var(--text);text-align:left}
+.role-opt b{font-size:16px;font-weight:600}
+.role-opt span{font-size:15px;color:var(--text-2)}
+.role-opt:hover,.role-opt:focus-visible{background:var(--surface-2)}
+.role-opt[aria-checked="true"] b{font-weight:800}
+.role-opt[aria-checked="true"]::before{content:"";position:absolute;left:11px;top:17px;width:8px;height:8px;background:var(--accent)}
+/* Popovers live inside the orange bar, so their focus rings go back to ink */
+.topbar .popover :focus-visible{outline-color:var(--text)}
 @media (max-width: 420px){ .topbar{padding:0 8px} .topbar-right{gap:8px} .clock-btn{padding:0 6px} }
 .content{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:16px 16px calc(var(--bottombar) + 32px + env(safe-area-inset-bottom))}
 .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;height:calc(var(--bottombar) + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);
   background:var(--surface);border-top:2px solid var(--text)}
-.bottombar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;border:0;background:none;color:var(--text-2);font-size:15px;font-weight:500;border-radius:0;transition:color var(--dur) var(--ease)}
-.bottombar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bottombar button{flex:1;min-width:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;border:0;background:none;color:var(--text-2);font-size:15px;font-weight:500;border-radius:0;transition:color var(--dur) var(--ease)}
+.bottombar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-stretch:78%}
 .bottombar button[aria-current="page"]{color:var(--accent-text);font-weight:800;box-shadow:inset 0 3px 0 var(--accent)}
 .bottombar button[aria-current="page"] .icon{stroke-width:2.1}
 
@@ -288,36 +300,27 @@ label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 .table .row-btn:hover{color:var(--accent-text)}
 
 /* ===== Avatars & ring ===== */
-.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:15px;font-weight:600;background:var(--surface-2);color:var(--text-2);border:1px solid var(--border);position:relative;transition:all var(--dur) var(--ease)}
-.avatar-sm{width:28px;height:28px;font-size:15px}
-.avatar-lg{width:44px;height:44px;font-size:15px}
-.avatar.is-in{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.ring{position:relative;width:52px;height:52px;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:4}
-.ring .bg{stroke:var(--surface-3)}
-.ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .35s var(--ease)}
-.ring.full .fg{stroke:var(--success)}
-.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:650}
 
 /* ===== Check-in ===== */
 .ci-toolbar{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
 @media (min-width: 760px){ .ci-toolbar{flex-direction:row;align-items:center} .ci-toolbar .input-search{flex:1} }
-.ci-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr))}
+.ci-grid{display:grid;gap:32px 28px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .ci-card{display:flex;flex-direction:column}
-.ci-card.is-full{border-color:color-mix(in srgb, var(--success) 35%, var(--border))}
-.ci-head{display:flex;gap:12px;align-items:center;padding:14px 0 10px}
+.ci-head{display:flex;gap:12px;align-items:baseline;padding:12px 0 4px}
 .ci-head .t{min-width:0;flex:1}
-.ci-head .t strong{display:block;font-size:15.5px;font-weight:600;line-height:1.25}
-.ci-head .t span{font-size:15px;color:var(--text-3)}
-.ci-members{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 0 12px}
-.member{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);text-align:left;min-width:0;transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease)}
-.member:hover{background:var(--surface-2)}
+.ci-head .t strong{display:block;font-size:20px;font-weight:800;font-stretch:85%;line-height:1.2}
+.ci-head .t span{font-size:15px;color:var(--text-2)}
+.ci-count{font-size:15px;font-weight:700;white-space:nowrap}
+.ci-count.bad{color:var(--danger);font-weight:800}
+.ci-members{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:0 0 4px}
+/* A member is a plain ruled row: name, then status. The whole row toggles check-in. */
+.member{display:flex;align-items:flex-start;gap:6px;min-height:56px;padding:10px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;text-align:left;min-width:0}
+.member .tick{width:18px;flex:none;margin-top:3px;color:var(--text)}
 .member .mt{min-width:0;display:flex;flex-direction:column;line-height:1.25}
-.member .mt b{font-weight:550;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.member .mt small{font-size:15px;color:var(--text-3)}
-.member.is-in{border-color:color-mix(in srgb, var(--accent) 30%, var(--border));background:color-mix(in srgb, var(--accent-soft) 55%, var(--surface))}
-.member.is-in .mt small{color:var(--accent-text)}
+.member .mt b{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.member:hover .mt b{text-decoration:underline;text-underline-offset:3px}
+.member .mt small{font-size:15px;color:var(--text-2);margin-top:2px}
+.member:not(.is-in) .mt small{color:var(--danger);font-weight:700}
 .ci-foot{margin-top:auto;padding:10px 0;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px}
 .list-rows{display:flex;flex-direction:column}
 .list-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);min-height:64px}
@@ -763,10 +766,10 @@ const SEED = {
    ===================================================================== */
 const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 const ROLES = [
-  { id: 'organizer', label: 'Organizer' },
-  { id: 'judge', label: 'Judge' },
-  { id: 'team', label: 'Team' },
-  { id: 'public', label: 'Public' },
+  { id: 'organizer', label: 'Organizer', desc: 'Run the day: check-in, results, finals' },
+  { id: 'judge', label: 'Judge', desc: 'Your queue and scoresheet' },
+  { id: 'team', label: 'Team', desc: 'Your times, rooms and deliverables' },
+  { id: 'public', label: 'Public', desc: 'Schedule and announcements' },
 ];
 
 function rng(seed) { // deterministic PRNG so the sample data is the same every load
@@ -881,7 +884,7 @@ const ui = { // transient UI state, never persisted
   teamsSort: { key: 'r1', dir: 1 },
   schedRound: null, schedTeam: '', schedRoom: '', swapMode: false, swapPick: null,
   scoringTeam: null, scoringLoaded: false, demoError: false,
-  integrityTab: 'inbox', popover: false, revealStep: 0, moreOpen: false,
+  integrityTab: 'inbox', popover: false, roleMenu: false, revealStep: 0, moreOpen: false,
 };
 const timer = { phase: 'pitch', remaining: CONFIG.slot.pitch * 60, running: false, last: 0 };
 
@@ -902,7 +905,6 @@ const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nowMin = () => state.clockSec / 60;
 const scoreKey = (j, t, r) => `${j}|${t}|${r}`;
-const initials = (name) => name.split(/[\s-]+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 const teamById = (id) => state.teams.find((t) => t.id === id);
 const judgeById = (id) => state.judges.find((j) => j.id === id);
 const roomById = (id) => CONFIG.rooms.find((r) => r.id === id) || { id, name: 'Room ' + id, where: '' };
@@ -1075,11 +1077,6 @@ const ICONS = {
 };
 function icon(name, cls = '') { return `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name] || ''}</svg>`; }
 function pill(label, tone = 'neutral', extra = '') { return `<span class="pill pill-${tone} ${extra}">${esc(label)}</span>`; }
-function avatar(name, { on = false, size = '' } = {}) { return `<span class="avatar ${size} ${on ? 'is-in' : ''}" aria-hidden="true">${esc(initials(name))}</span>`; }
-function ring(done, total) {
-  const r = 22, c = 2 * Math.PI * r, off = c * (1 - (total ? done / total : 0));
-  return `<div class="ring ${done === total && total ? 'full' : ''}" role="img" aria-label="${done} of ${total} checked in"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="${r}"/><circle class="fg" cx="26" cy="26" r="${r}" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/></svg><span>${done}/${total}</span></div>`;
-}
 function pageHead(title, sub = '', actions = '') {
   return `<header class="page-head"><div class="titles"><h1>${esc(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="actions">${actions}</div>` : ''}</header>`;
 }
@@ -1223,6 +1220,7 @@ const NAV = {
 };
 const routesFor = (role) => NAV[role].flatMap(([, r]) => r);
 const labelFor = (id) => (id === 'integrity' && state.role === 'organizer') ? 'Integrity inbox' : SCREENS[id].label;
+const tabLabel = (id) => ({ overview: 'Home', announcements: 'News', integrity: state.role === 'organizer' ? 'Integrity' : 'Report' })[id] || labelFor(id); // short names for the phone tab bar
 
 function go(route, { focus = true } = {}) {
   if (!routesFor(state.role).includes(route)) route = routesFor(state.role)[0];
@@ -1242,13 +1240,13 @@ function renderShell() {
   $('#app').innerHTML = `
   <div class="app">
     <aside class="sidebar" aria-label="Main">
-      <div class="sb-brand"><div><strong>${esc(CONFIG.event.name)}</strong><span>${esc(CONFIG.event.subtitle)}</span></div></div>
+      <div class="sb-brand"><div><a class="brand-link" href="#" data-action="goHome" title="Back to the start"><strong>${esc(CONFIG.event.name)}</strong></a><span>${esc(CONFIG.event.subtitle)}</span></div></div>
       <nav class="sb-nav" id="sb-nav" aria-label="Sections"></nav>
       <div class="sb-foot"><p>${esc(CONFIG.event.date)}</p><p>${esc(CONFIG.event.venue)}</p></div>
     </aside>
     <div class="main-col">
       <header class="topbar">
-        <div class="brand-mobile">${esc(CONFIG.event.name)}</div>
+        <a class="brand-mobile brand-link" href="#" data-action="goHome" title="Back to the start">${esc(CONFIG.event.name)}</a>
         <div class="topbar-now" id="rail"></div>
         <div class="topbar-right">
           <div class="pop-anchor">
@@ -1274,11 +1272,13 @@ function renderChrome() {
   const routes = routesFor(state.role);
   const primary = routes.length > 5 ? routes.slice(0, 4) : routes;
   const inMore = routes.length > 5 && !primary.includes(state.route);
-  $('#bottombar').innerHTML = primary.map((id) => `<button data-action="go" data-value="${id}" ${state.route === id ? 'aria-current="page"' : ''}>${icon(SCREENS[id].icon)}<span>${esc(id === 'integrity' ? (state.role === 'organizer' ? 'Integrity' : 'Report') : labelFor(id))}</span></button>`).join('')
+  $('#bottombar').innerHTML = primary.map((id) => `<button data-action="go" data-value="${id}" ${state.route === id ? 'aria-current="page"' : ''}>${icon(SCREENS[id].icon)}<span>${esc(tabLabel(id))}</span></button>`).join('')
     + (routes.length > 5 ? `<button data-action="openMore" ${inMore ? 'aria-current="page"' : ''} aria-label="More sections">${icon('more')}<span>More</span></button>` : '');
-  $('#role-switch').innerHTML = `
-    <div class="role-pick"><label for="role-select">View as</label>
-    <select class="select role-select" id="role-select" data-change="setRole">${ROLES.map((r) => `<option value="${r.id}" ${state.role === r.id ? 'selected' : ''}>${r.label}</option>`).join('')}</select></div>`;
+  const cur = ROLES.find((r) => r.id === state.role);
+  $('#role-switch').innerHTML = `<div class="role-menu">
+    <button class="role-btn" id="role-btn" data-action="toggleRoleMenu" aria-haspopup="menu" aria-expanded="false" aria-controls="role-list"><span class="lbl">View as</span><b>${esc(cur.label)}</b>${icon('chevronDown', 'icon-sm')}</button>
+    <div class="popover role-list" id="role-list" role="menu" aria-label="View as">${ROLES.map((r) => `<button class="role-opt" role="menuitemradio" aria-checked="${state.role === r.id}" tabindex="-1" data-action="setRole" data-value="${r.id}"><b>${esc(r.label)}</b><span>${esc(r.desc)}</span></button>`).join('')}</div></div>`;
+  ui.roleMenu = false;
   document.title = `${labelFor(state.route)} · ${CONFIG.event.name}`;
   renderPopover(); renderRail(); renderBanner(); updateLive();
 }
@@ -1558,18 +1558,17 @@ function checkinList() {
 }
 function ciCard(t) {
   const done = t.members.filter((m) => m.checkedIn).length, total = t.members.length, full = done === total;
-  return `<article class="card ci-card ${full ? 'is-full' : ''}" aria-label="${esc(t.name)}">
-    <div class="ci-head">${ring(done, total)}<div class="t"><strong>${esc(t.name)}</strong><span>${esc(t.school)}</span></div></div>
+  return `<article class="card ci-card" aria-label="${esc(t.name)}">
+    <div class="ci-head"><div class="t"><strong>${esc(t.name)}</strong><span>${esc(t.school)}</span></div><span class="ci-count ${full ? '' : 'bad'}">${done} of ${total} in</span></div>
     <div class="ci-members">${t.members.map((m) => `<button class="member ${m.checkedIn ? 'is-in' : ''}" aria-pressed="${m.checkedIn}" data-action="toggleMember" data-id="${m.id}">
-      ${avatar(m.name, { on: m.checkedIn })}<span class="mt"><b>${esc(m.name)}</b><small>${m.checkedIn ? `In at ${fmtShort(m.checkedAt)}` : 'Not checked in'}</small></span></button>`).join('')}</div>
-    <div class="ci-foot">${full ? pill('Checked in', 'success') : pill(`${total - done} missing`, 'danger')}<span class="spacer"></span>
-      ${full ? '' : `<button class="btn btn-secondary btn-sm" data-action="checkinTeam" data-id="${t.id}">${icon('check', 'icon-sm')}Check in whole team</button>`}</div>
+      <span class="tick" aria-hidden="true">${m.checkedIn ? icon('check', 'icon-sm') : ''}</span><span class="mt"><b>${esc(m.name)}</b><small>${m.checkedIn ? `In at ${fmtShort(m.checkedAt)}` : 'Not checked in'}</small></span></button>`).join('')}</div>
+    ${full ? '' : `<div class="ci-foot"><button class="btn btn-secondary btn-sm" data-action="checkinTeam" data-id="${t.id}">Check in whole team</button></div>`}
   </article>`;
 }
 function judgeCheckinList() {
   if (ui.demoError) return `<div class="card">${errorState('retry')}</div>`;
   return `<section class="card card-flush" aria-label="Judges"><div class="list-rows">${[...state.judges].sort((a, b) => a.room.localeCompare(b.room)).map((j) => `
-    <div class="list-row">${avatar(j.name, { on: j.checkedIn })}<div class="t"><strong>${esc(j.name)}</strong><span>${esc(j.title)}, ${esc(j.org)}</span></div>
+    <div class="list-row"><div class="t"><strong>${esc(j.name)}</strong><span>${esc(j.title)}, ${esc(j.org)}</span></div>
     <span class="pill pill-neutral pill-plain">${esc(roomById(j.room).name)}</span>
     ${j.checkedIn ? pill('Checked in', 'success') : pill('Missing', 'danger')}
     <button class="btn ${j.checkedIn ? 'btn-ghost' : 'btn-primary'} btn-sm" data-action="toggleJudge" data-id="${j.id}" aria-label="${j.checkedIn ? `Undo check-in for ${esc(j.name)}` : `Check in ${esc(j.name)}`}">${j.checkedIn ? 'Undo' : 'Check in'}</button></div>`).join('')}</div></section>`;
@@ -1626,7 +1625,7 @@ function openTeamDrawer(id) {
     return `<dt>${esc(r.name)}</dt><dd class="num">${locked} of ${panel.length} judges locked</dd>`;
   }).join('');
   const body = `
-    <div class="drawer-section"><h3>Members</h3><div class="stack-sm">${t.members.map((m) => `<div class="row">${avatar(m.name, { on: m.checkedIn, size: 'avatar-sm' })}<span style="flex:1">${esc(m.name)}</span>${m.checkedIn ? pill('Checked in', 'success') : pill('Missing', 'danger')}</div>`).join('')}</div></div>
+    <div class="drawer-section"><h3>Members</h3><div class="stack-sm">${t.members.map((m) => `<div class="row"><span style="flex:1">${esc(m.name)}</span>${m.checkedIn ? pill('Checked in', 'success') : pill('Missing', 'danger')}</div>`).join('')}</div></div>
     <div class="drawer-section"><h3>Schedule</h3><dl class="kv">
       <dt>Case release</dt><dd class="num">Wave ${t.wave + 1}, ${fmtShort(toMin(CONFIG.waves[t.wave]))}</dd>
       ${CONFIG.rounds.map((r) => `<dt>${esc(r.name)}</dt><dd class="num">${slotLabel(t, r.id)}</dd>`).join('')}</dl></div>
@@ -1740,7 +1739,7 @@ function scoringView(j) {
         <div class="timer-ctrl"><button class="btn btn-primary btn-lg" data-action="timerToggle" id="timer-toggle"></button><button class="btn btn-secondary btn-lg btn-icon" data-action="timerReset" aria-label="Reset timer">${icon('reset')}</button></div>
         <span class="sr-only" id="timer-sr" aria-live="assertive"></span>
       </section>
-      <section class="card" aria-label="Team members"><div class="card-head"><h2>Presenters</h2></div><div class="card-body stack-sm">${team.members.map((m) => `<div class="row">${avatar(m.name, { size: 'avatar-sm' })}<span>${esc(m.name)}</span></div>`).join('')}</div></section>
+      <section class="card" aria-label="Team members"><div class="card-head"><h2>Presenters</h2></div><div class="card-body stack-sm">${team.members.map((m) => `<div>${esc(m.name)}</div>`).join('')}</div></section>
     </div>
     <section class="card" aria-label="Scoresheet">
       ${locked ? `<div class="locked-note">${icon('lock')}<span>Locked at ${fmtShort(s.lockedAt)}. Ask the organizer desk if something needs to change.</span></div>` : ''}
@@ -1842,7 +1841,7 @@ function screenMyTeam() {
           <button class="btn btn-primary btn-block" style="margin-top:16px" data-action="downloadCase" ${released ? '' : 'disabled'}>${icon('download', 'icon-sm')}${released ? 'Download case packet' : 'Available at ' + fmtShort(wave)}</button>
         </div></section>
       <section class="card" aria-labelledby="mt-ci"><div class="card-head"><h2 id="mt-ci">Check-in</h2>${done === t.members.length ? pill('Checked in', 'success') : pill(`${t.members.length - done} missing`, 'danger')}</div>
-        <div class="card-body stack-sm">${t.members.map((m) => `<div class="row">${avatar(m.name, { on: m.checkedIn, size: 'avatar-sm' })}<span style="flex:1">${esc(m.name)}</span><span class="faint" style="font-size:15px">${m.checkedIn ? fmtShort(m.checkedAt) : 'Not yet'}</span></div>`).join('')}
+        <div class="card-body stack-sm">${t.members.map((m) => `<div class="row"><span style="flex:1">${esc(m.name)}</span>${m.checkedIn ? `<span class="muted num">In at ${fmtShort(m.checkedAt)}</span>` : pill('Not checked in', 'danger')}</div>`).join('')}
         ${done < t.members.length ? `<p class="help" style="margin-top:8px">Missing teammates check in at the desk by the main doors.</p>` : ''}</div></section>
     </div>
   </div>`;
@@ -1884,7 +1883,7 @@ function screenResults() {
     </section>
     <div class="stack">
       <section class="card card-flush" aria-labelledby="pj-h"><div class="card-head" style="padding-bottom:12px;border-bottom:1px solid var(--border)"><h2 id="pj-h">Judges not yet submitted</h2></div>
-        ${pendingJudges.length ? `<div class="list-rows">${pendingJudges.map(({ j, n }) => `<div class="list-row">${avatar(j.name, { size: 'avatar-sm' })}<div class="t"><strong>${esc(j.name)}</strong><span>${esc(roomById(j.room).name)}, ${n} overdue${j.checkedIn ? '' : ', not checked in'}</span></div><button class="btn btn-ghost btn-sm" data-action="remindJudge" data-id="${j.id}">${icon('send', 'icon-sm')}Remind</button></div>`).join('')}</div>`
+        ${pendingJudges.length ? `<div class="list-rows">${pendingJudges.map(({ j, n }) => `<div class="list-row"><div class="t"><strong>${esc(j.name)}</strong><span>${esc(roomById(j.room).name)}, ${n} overdue${j.checkedIn ? '' : ', not checked in'}</span></div><button class="btn btn-ghost btn-sm" data-action="remindJudge" data-id="${j.id}">${icon('send', 'icon-sm')}Remind</button></div>`).join('')}</div>`
           : `<div class="card-body">${emptyState({ icon: 'checkCircle', title: 'Every finished slot is scored', body: 'Judges appear here when a presentation has ended and their score isn’t locked.' })}</div>`}
       </section>
       <section class="card" aria-labelledby="aw-h"><div class="card-head"><h2 id="aw-h">Awards</h2></div><div class="card-body stack">
@@ -2056,7 +2055,9 @@ const actions = {
     const routes = routesFor(state.role).slice(4);
     openOverlay({ title: 'More', body: `<nav class="sb-nav" aria-label="More sections">${routes.map((id) => `<button class="nav-item" data-action="go" data-value="${id}" ${state.route === id ? 'aria-current="page"' : ''}>${icon(SCREENS[id].icon)}<span>${esc(labelFor(id))}</span></button>`).join('')}</nav>` });
   },
-  setRole: (el) => setRole(el.dataset.value),
+  setRole: (el) => setRole(el.dataset.value, '#role-btn'),
+  toggleRoleMenu: () => setRoleMenu(!ui.roleMenu),
+  goHome: () => { closeAllOverlays(); setPopover(false); go(routesFor(state.role)[0]); },
   togglePopover: () => setPopover(!ui.popover),
   toggleClock: (el) => { state.clockRunning = !state.clockRunning; saveState(); renderPopover(); updateLive(); const sb = $('#sched-clock-toggle'); if (sb) sb.innerHTML = state.clockRunning ? icon('pause', 'icon-sm') + 'Pause clock' : icon('play', 'icon-sm') + 'Resume clock'; const again = el.id ? $('#' + el.id) : null; again && again.focus(); },
   jumpTime: (el) => setClock(toMin(el.dataset.value)),
@@ -2212,7 +2213,6 @@ const actions = {
 };
 
 const changes = {
-  setRole: (el) => setRole(el.value, '#role-select'),
   setJudge: (el) => { state.judgeId = el.value; ui.scoringTeam = null; rerender('#judge-pick'); },
   setTeam: (el) => { state.teamId = el.value; rerender('#team-pick'); },
   setSchedTeam: (el) => { ui.schedTeam = el.value; renderScreen(); refocusSel('#f-team'); },
@@ -2266,11 +2266,17 @@ function setPopover(open) {
   ui.popover = open; $('#demo-pop').classList.toggle('is-open', open); $('#clock-btn').setAttribute('aria-expanded', open);
   if (open) { renderPopover(); updateLive(); setTimeout(() => { const r = $('#demo-pop input'); r && r.focus(); }, 30); }
 }
+function setRoleMenu(open) {
+  const list = $('#role-list'), btn = $('#role-btn'); if (!list) return;
+  ui.roleMenu = open; list.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open);
+  if (open) setTimeout(() => { const o = $('.role-opt[aria-checked="true"]') || $('.role-opt'); o && o.focus(); }, 30);
+}
 function closeAllOverlays() { modalStack.slice().forEach((m) => m.close(false)); }
 function refocusSel(sel) { const el = $(sel); el && el.focus({ preventScroll: true }); }
 
 document.addEventListener('click', (e) => {
   if (ui.popover && !e.target.closest('.pop-anchor')) setPopover(false);
+  if (ui.roleMenu && !e.target.closest('.role-menu')) setRoleMenu(false);
   const el = e.target.closest('[data-action]'); if (!el || el.disabled) return;
   const fn = actions[el.dataset.action]; if (fn) { e.preventDefault(); fn(el, e); }
 });
@@ -2298,6 +2304,15 @@ document.addEventListener('submit', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && ui.popover) { setPopover(false); $('#clock-btn').focus(); }
+  if (e.key === 'Escape' && ui.roleMenu) { setRoleMenu(false); $('#role-btn').focus(); }
+  if (e.key === 'ArrowDown' && e.target.id === 'role-btn' && !ui.roleMenu) { e.preventDefault(); setRoleMenu(true); }
+  const opt = e.target.closest && e.target.closest('.role-opt');
+  if (opt && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End')) {
+    e.preventDefault(); const list = $$('.role-opt'); const i = list.indexOf(opt);
+    const j = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+    list[j].focus();
+  }
+  if (opt && e.key === 'Tab') setRoleMenu(false);
   const tab = e.target.closest && e.target.closest('[role="tab"]');
   if (tab && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     const list = $$('[role="tab"]', tab.parentElement); const i = list.indexOf(tab);
