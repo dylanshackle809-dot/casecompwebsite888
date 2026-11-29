@@ -1,4 +1,4 @@
-# Vantage
+# idk
 
 A clickable prototype for Vantage, a one-day student case competition at UBC Sauder. It covers check-in, the schedule, teams, judge scoring, results, finals, announcements and integrity reports.
 
