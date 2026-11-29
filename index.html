@@ -65,18 +65,23 @@ a{color:var(--accent-text)}
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;height:var(--topbar);display:flex;align-items:center;gap:8px;padding:0 12px;
   background:var(--accent);color:var(--on-accent);border-bottom:2px solid var(--text)}
 .topbar :focus-visible{outline-color:var(--on-accent)}
-.topbar-title{display:none;font-weight:800;font-size:22px;font-stretch:80%;white-space:nowrap}
 .topbar .brand-mobile{display:flex;align-items:center;font-weight:800;font-size:22px;font-stretch:75%;letter-spacing:.02em;text-transform:uppercase;margin-right:auto;white-space:nowrap}
 .topbar .btn-ghost{color:var(--on-accent)}
 .topbar .btn-ghost:hover:not(:disabled){background:color-mix(in srgb, var(--on-accent) 15%, transparent);color:var(--on-accent)}
-.topbar .seg{background:transparent;border:1.5px solid var(--on-accent);padding:0;gap:0;border-radius:var(--r);overflow:hidden}
-.topbar .seg button{color:var(--on-accent);border-radius:0;min-height:40px;padding:0 14px}
-.topbar .seg button+button{border-left:1.5px solid var(--on-accent)}
-.topbar .seg button:hover{color:var(--on-accent);background:color-mix(in srgb, var(--on-accent) 15%, transparent)}
-.topbar .seg button[aria-checked="true"]{background:var(--on-accent);color:var(--accent-hover);box-shadow:none;font-weight:700}
-.topbar .role-select{background-color:var(--surface);color:var(--text)}
-.topbar-right{display:flex;align-items:center;gap:4px;margin-left:auto;min-width:0}
-@media (max-width: 420px){ .topbar{padding:0 8px} .clock-btn{padding:0 8px} .clock-btn .live-dot{display:none} }
+.topbar-right{display:flex;align-items:center;gap:16px;margin-left:auto;min-width:0}
+/* One line of context: what's on now. Hidden on screens that already show the orange now band. */
+.topbar-now{display:none;min-width:0;flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-now b{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-right:8px}
+@media (min-width: 1100px){ .topbar-now{display:block} .topbar-now[hidden]{display:none} }
+.role-pick{display:flex;align-items:center;gap:8px}
+.role-pick label{font-size:15px;white-space:nowrap}
+@media (max-width: 640px){ .role-pick label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)} }
+.topbar .role-select{width:auto;min-height:44px;padding:0 36px 0 12px;font-size:16px;font-weight:700;background-color:transparent;color:var(--on-accent);border:1.5px solid var(--on-accent);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+.topbar .role-select:hover{border-color:var(--on-accent);background-color:color-mix(in srgb, var(--on-accent) 15%, transparent)}
+.topbar .role-select:focus-visible{border-color:var(--on-accent);box-shadow:none;outline:3px solid var(--on-accent);outline-offset:2px}
+.topbar .role-select option{color:#1C1410;background:#FFFFFF}
+@media (max-width: 420px){ .topbar{padding:0 8px} .topbar-right{gap:8px} .clock-btn{padding:0 6px} }
 .content{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:16px 16px calc(var(--bottombar) + 32px + env(safe-area-inset-bottom))}
 .bottombar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;height:calc(var(--bottombar) + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom);
   background:var(--surface);border-top:2px solid var(--text)}
@@ -92,7 +97,6 @@ a{color:var(--accent-text)}
   .bottombar{display:none}
   .topbar{padding:0 24px;gap:16px}
   .topbar .brand-mobile{display:none}
-  .topbar-title{display:block}
   .content{padding:28px 32px 64px}
 }
 .sb-brand{display:flex;align-items:center;gap:10px;padding:6px 8px 18px;border-bottom:2px solid var(--text);margin-bottom:8px}
@@ -111,18 +115,6 @@ a{color:var(--accent-text)}
 .sb-foot{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--border);font-size:15px;color:var(--text-3)}
 .sb-foot p+p{margin-top:2px}
 
-/* ===== Day rail (signature) ===== */
-.rail{display:none;flex:1;max-width:520px;margin:0 auto;position:relative;height:34px}
-@media (min-width: 1240px){ .rail{display:block} }
-.rail-track{position:absolute;left:0;right:0;top:7px;height:7px}
-.rail-seg{position:absolute;top:0;bottom:0;border-radius:2px;background:color-mix(in srgb, var(--on-accent) 30%, transparent)}
-.rail-seg.is-past{background:color-mix(in srgb, var(--on-accent) 60%, transparent)}
-.rail-seg.is-now{background:var(--on-accent)}
-.rail-tick{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:2px;background:var(--on-accent)}
-.rail-now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);border-radius:2px;transform:translateX(-1px);transition:left .9s linear}
-.rail-now::before{content:"";position:absolute;top:-3px;left:-3px;width:8px;height:8px;border-radius:50%;background:var(--text)}
-.rail-label{position:absolute;bottom:-3px;font-size:13px;color:var(--on-accent);transform:translateX(-50%);white-space:nowrap;line-height:1}
-.rail-label.start{transform:none;left:0}.rail-label.end{transform:none;right:0}
 
 /* ===== Buttons ===== */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r);border:1.5px solid transparent;
@@ -179,11 +171,6 @@ a{color:var(--accent-text)}
 .pill-warning,.pill-danger{color:var(--danger);font-weight:800}
 .pill-neutral{color:var(--text-2);font-weight:500}
 .pill-accent{background:var(--now);color:var(--on-now);padding:3px 8px;border-radius:3px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
-.badge-proto{display:none;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--r-pill);border:1.5px dashed var(--on-accent);color:var(--on-accent);font-size:15px;font-weight:500;white-space:nowrap}
-@media (min-width: 640px){ .badge-proto{display:inline-flex} }
-.badge-proto .short{display:none}
-@media (max-width: 639px){ .badge-proto{display:inline-flex;height:24px;padding:0 8px;font-size:15px} .badge-proto .long{display:none} .badge-proto .short{display:inline} }
-@media (max-width: 370px){ .badge-proto{display:none} }
 label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 
 /* ===== Sections (formerly cards): a heavy rule on top, no box ===== */
@@ -271,9 +258,6 @@ label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 .seg button:hover{color:var(--text)}
 .seg button[aria-pressed="true"],.seg button[aria-checked="true"]{background:var(--text);color:var(--bg);font-weight:700}
 .seg button{min-height:40px}
-.role-seg{display:none}
-.role-select{width:auto;min-height:40px;font-size:15px;padding:6px 32px 6px 10px}
-@media (min-width: 1100px){ .role-seg{display:inline-flex} .role-select{display:none} }
 
 /* Chips */
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -401,8 +385,7 @@ label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 .pop-anchor{position:relative}
 .clock-btn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:var(--r);border:0;background:transparent;color:var(--on-accent);font-weight:800;font-size:22px;font-stretch:80%}
 .clock-btn:hover{background:color-mix(in srgb, var(--on-accent) 15%, transparent)}
-.clock-btn .live-dot{width:8px;height:8px;border-radius:50%;background:var(--on-accent)}
-.clock-btn .live-dot.paused{background:transparent;box-shadow:inset 0 0 0 2px var(--on-accent)}
+.clock-btn .paused{font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-stretch:100%}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .presets button{min-height:32px;padding:0 10px;border-radius:var(--r-pill);border:1px solid var(--border);background:var(--surface);font-size:15px;color:var(--text-2)}
 .presets button:hover{background:var(--surface-2);color:var(--text)}
@@ -1266,13 +1249,11 @@ function renderShell() {
     <div class="main-col">
       <header class="topbar">
         <div class="brand-mobile">${esc(CONFIG.event.name)}</div>
-        <div class="topbar-title" id="topbar-title"></div>
-        <div class="rail" id="rail" aria-hidden="true"></div>
+        <div class="topbar-now" id="rail"></div>
         <div class="topbar-right">
-          <span class="badge-proto" title="Prototype with sample data"><span class="long">Prototype · sample data</span><span class="short">Prototype</span></span>
           <div class="pop-anchor">
             <button class="clock-btn" id="clock-btn" data-action="togglePopover" aria-expanded="false" aria-controls="demo-pop" aria-label="Simulated event time. Open demo controls">
-              <span class="live-dot" id="live-dot"></span><span class="num" data-clock></span>
+              <span class="num" data-clock></span><span class="paused" id="clock-paused" hidden>Paused</span>
             </button>
             <div class="popover" id="demo-pop" role="dialog" aria-label="Demo controls"></div>
           </div>
@@ -1296,10 +1277,8 @@ function renderChrome() {
   $('#bottombar').innerHTML = primary.map((id) => `<button data-action="go" data-value="${id}" ${state.route === id ? 'aria-current="page"' : ''}>${icon(SCREENS[id].icon)}<span>${esc(id === 'integrity' ? (state.role === 'organizer' ? 'Integrity' : 'Report') : labelFor(id))}</span></button>`).join('')
     + (routes.length > 5 ? `<button data-action="openMore" ${inMore ? 'aria-current="page"' : ''} aria-label="More sections">${icon('more')}<span>More</span></button>` : '');
   $('#role-switch').innerHTML = `
-    <div class="seg role-seg" role="radiogroup" aria-label="View as role">${ROLES.map((r) => `<button role="radio" aria-checked="${state.role === r.id}" data-action="setRole" data-value="${r.id}">${r.label}</button>`).join('')}</div>
-    <label class="sr-only" for="role-select">View as role</label>
-    <select class="select role-select" id="role-select" data-change="setRole">${ROLES.map((r) => `<option value="${r.id}" ${state.role === r.id ? 'selected' : ''}>${r.label}</option>`).join('')}</select>`;
-  $('#topbar-title').textContent = labelFor(state.route);
+    <div class="role-pick"><label for="role-select">View as</label>
+    <select class="select role-select" id="role-select" data-change="setRole">${ROLES.map((r) => `<option value="${r.id}" ${state.role === r.id ? 'selected' : ''}>${r.label}</option>`).join('')}</select></div>`;
   document.title = `${labelFor(state.route)} · ${CONFIG.event.name}`;
   renderPopover(); renderRail(); renderBanner(); updateLive();
 }
@@ -1308,6 +1287,7 @@ function renderPopover() {
   const presets = [['Check-in', '08:45'], ['Case release', '11:22'], ['Round 1', '13:20'], ['Round 2', '14:52'], ['Video due', '16:25'], ['Finals', '17:10']];
   $('#demo-pop').innerHTML = `
     <div class="stack-sm">
+      <p class="help" style="padding-bottom:10px;border-bottom:1px solid var(--border)">Prototype with sample data. Changes stay in this browser tab.</p>
       <div class="row"><strong>Simulated time</strong><span class="spacer"></span><span class="num muted" data-clock-sec></span></div>
       <input class="range" type="range" min="${toMin(CONFIG.clock.min)}" max="${toMin(CONFIG.clock.max)}" step="1" value="${Math.floor(nowMin())}" data-input="clockSlider" aria-label="Simulated time of day">
       <div class="range-ends"><span>${fmtShort(toMin(CONFIG.clock.min))}</span><span>${fmtShort(toMin(CONFIG.clock.max))}</span></div>
@@ -1319,16 +1299,12 @@ function renderPopover() {
     </div>`;
 }
 
-function renderRail() {
+function renderRail() { // a single "now" line in the top bar
   const el = $('#rail'); if (!el) return;
-  const items = scheduleItems(); const t = nowMin();
-  const s0 = items[0].s, e0 = Math.max(...items.map((i) => i.e)); const span = e0 - s0;
-  const pct = (m) => ((m - s0) / span * 100).toFixed(2);
-  el.innerHTML = `<div class="rail-track">${items.map((i) => i.deadline
-    ? `<span class="rail-tick" style="left:${pct(i.s)}%" title="${esc(i.title)}"></span>`
-    : `<span class="rail-seg ${t >= i.e ? 'is-past' : t >= i.s ? 'is-now' : ''}" style="left:${pct(i.s)}%;width:calc(${(((i.e - i.s) / span) * 100).toFixed(2)}% - 2px)" title="${esc(i.title)}"></span>`).join('')}
-    <span class="rail-now" id="rail-now" style="left:${Math.max(0, Math.min(100, pct(t)))}%"></span></div>
-    <span class="rail-label start">${fmtShort(s0)}</span><span class="rail-label end">${fmtShort(e0)}</span>`;
+  el.hidden = ['overview', 'schedule', 'myteam'].includes(state.route);
+  const { current, next } = nowNext();
+  el.innerHTML = current ? `<b>Now</b>${esc(current.title)} · until ${fmtShort(current.e)}`
+    : next ? `<b>Next</b>${esc(next.title)} · ${fmtShort(next.s)}` : 'The event has finished';
 }
 
 function visibleAnnouncements() {
@@ -1377,9 +1353,7 @@ function updateLive() {
   $$('[data-countdown]').forEach((el) => (el.textContent = fmtCountdown(+el.dataset.countdown * 60 - state.clockSec)));
   $$('[data-progress]').forEach((el) => { const [s, e] = el.dataset.progress.split(',').map(Number); el.style.width = Math.max(0, Math.min(100, (t - s) / (e - s) * 100)) + '%'; });
   $$('[data-input="clockSlider"]').forEach((el) => { if (document.activeElement !== el) el.value = Math.floor(t); });
-  const items = scheduleItems(); const s0 = items[0].s, e0 = Math.max(...items.map((i) => i.e));
-  const rn = $('#rail-now'); if (rn) rn.style.left = Math.max(0, Math.min(100, (t - s0) / (e0 - s0) * 100)) + '%';
-  const dot = $('#live-dot'); if (dot) dot.classList.toggle('paused', !state.clockRunning);
+  const paused = $('#clock-paused'); if (paused) paused.hidden = state.clockRunning;
 }
 
 /* =====================================================================
