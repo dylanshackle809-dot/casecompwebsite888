@@ -306,6 +306,7 @@ label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 
 /* ===== Check-in ===== */
 .ci-toolbar{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.ci-summary{font-size:18px;margin:0 0 20px;padding-bottom:12px;border-bottom:2px solid var(--text)}
 @media (min-width: 760px){ .ci-toolbar{flex-direction:row;align-items:center} .ci-toolbar .input-search{flex:1} }
 .ci-grid{display:grid;gap:32px 28px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .ci-card{display:flex;flex-direction:column}
@@ -314,6 +315,10 @@ label.btn:focus-within{outline:3px solid var(--text);outline-offset:2px}
 .ci-head .t strong{display:block;font-size:20px;font-weight:800;font-stretch:85%;line-height:1.2}
 .ci-head .t span{font-size:15px;color:var(--text-2)}
 .ci-count{font-size:15px;font-weight:700;white-space:nowrap}
+.files-cell{display:flex;flex-direction:column;gap:2px;font-size:15px;min-width:120px}
+.files-cell b{font-size:16px}
+.files-bad{color:var(--danger);font-weight:700}
+.files-late{color:var(--text-2);font-weight:700}
 .ci-count.bad{color:var(--danger);font-weight:800}
 .ci-members{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;padding:0 0 4px}
 /* A member is a plain ruled row: name, then status. The whole row toggles check-in. */
@@ -482,6 +487,8 @@ tr.is-now-row .time-col{color:var(--text);font-weight:800}
 /* ===== Judging ===== */
 .queue-item{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:16px 0;border-bottom:1px solid var(--border);min-height:72px}
 .queue-item:last-child{border-bottom:0}
+.queue-item .q-later{font-size:15px;color:var(--text-3);min-width:96px;text-align:right}
+.queue-item:not(.is-now):has(.q-later) .t strong{color:var(--text-2)}
 .queue-item .qtime{width:64px;flex:none;font-weight:600;font-size:15px}
 .queue-item .qtime small{display:block;font-weight:400;color:var(--text-3);font-size:15px}
 .queue-item .t{flex:1 1 150px;min-width:0}
@@ -597,6 +604,15 @@ tr.is-top td:first-child{padding-left:12px}
 .ann:last-child{border-bottom:0}
 .ann .ann-icon{display:none}
 .ann.is-urgent .t p::before{content:"Urgent. ";font-weight:800}
+.prio{display:grid;gap:10px}
+@media (min-width: 560px){ .prio{grid-template-columns:1fr 1fr} }
+.prio-opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1.5px solid var(--border-strong);border-radius:var(--r);cursor:pointer;background:var(--surface)}
+.prio-opt input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.prio-opt b{display:block;font-size:17px}
+.prio-opt small{display:block;font-size:15px;color:var(--text-2);margin-top:2px}
+.prio-opt:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--accent-soft)}
+.prio-opt.is-urgent:has(input:checked){border-color:var(--text);box-shadow:inset 0 0 0 1.5px var(--text)}
+.prio-opt:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 .ann .t{flex:1;min-width:0}
 .ann .t p{font-size:15px}
 .ann .t small{display:block;font-size:15px;color:var(--text-3);margin-top:4px}
@@ -660,6 +676,11 @@ tr.is-top td:first-child{padding-left:12px}
 .lp-day{font-weight:800;font-stretch:72%;font-size:clamp(220px,28vw,440px);line-height:.78;letter-spacing:-.04em;margin:24px 0}
 .lp-date-foot{border-top:2px solid var(--on-now);padding-top:12px;display:flex;justify-content:space-between;gap:12px;font-size:16px;font-weight:700}
 .lp-sec{padding-top:96px}
+.lp-today{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:18px 0;border-bottom:1px solid var(--border);font-size:18px}
+.lp-today-tag{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
+.lp-today b{font-weight:800}
+.lp-today-next{color:var(--text-2)}
+@media (min-width: 761px){ .lp-today-next{margin-left:auto} }
 .lp-sec-in{display:flex;flex-wrap:wrap;gap:24px 48px}
 .lp-h2{flex:0 1 380px;min-width:0;margin:0;font-weight:800;font-stretch:72%;font-size:clamp(52px,6vw,88px);line-height:.88;text-transform:uppercase}
 .lp-side{flex:0 1 380px;min-width:0}
@@ -954,7 +975,7 @@ function placeNewTeam(team) { // put an added team in the first free slots witho
 
 let state = null; // set in init(): restored session state, or a fresh copy of the seed
 const ui = { // transient UI state, never persisted
-  checkinTab: 'teams', checkinQuery: '', checkinFilter: 'all', checkinLoaded: false,
+  checkinTab: 'teams', checkinQuery: '', teamsQuery: '', checkinFilter: 'all', checkinLoaded: false,
   teamsSort: { key: 'r1', dir: 1 },
   schedRound: null, schedTeam: '', schedRoom: '', swapMode: false, swapPick: null,
   scoringTeam: null, scoringLoaded: false, demoError: false,
@@ -1389,6 +1410,7 @@ function landingHtml() {
           <div class="lp-date-foot num" aria-hidden="true"><span>${clock(sched[0].s)} ${esc(sched[0].title)}</span><span>${clock(sched[sched.length - 1].s)} Finals, live</span></div>
         </div>
       </div>
+      <div id="lp-today">${landingToday()}</div>
     </section>
 
     <section class="lp-wrap lp-sec" id="l-schedule" aria-labelledby="lp-sched-h"><div class="lp-sec-in">
@@ -1420,6 +1442,14 @@ function landingHtml() {
     <p><b>${esc(ev.name.toUpperCase())}</b> · ${esc(ev.subtitle)}</p>
     <p class="num">${esc(ev.date)} · ${esc(ev.venue)}</p>
   </div></div></footer>`;
+}
+function landingToday() { // a one-line "today" strip, only while the event is running
+  const items = scheduleItems().filter((i) => !i.deadline); const t = nowMin();
+  if (t < items[0].s || t >= Math.max(...items.map((i) => i.e))) return '';
+  const { current, next } = nowNext();
+  const now = current ? `<b>Now</b><span>${esc(current.title)} · until ${fmtShort(current.e)}</span>` : '';
+  const nx = next && !next.deadline ? `<span class="lp-today-next">Next: ${esc(next.title)} at ${fmtShort(next.s)}</span>` : '';
+  return now || nx ? `<div class="lp-today num" role="status"><span class="lp-today-tag">Today</span>${now}${nx}</div>` : '';
 }
 function showLanding() {
   state.landing = true; saveState();
@@ -1715,6 +1745,7 @@ function screenCheckin() {
         ${[['all', 'All'], ['partial', 'Not fully checked in'], ['full', 'Complete']].map(([v, l]) => `<button class="chip" aria-pressed="${ui.checkinFilter === v}" data-action="setCheckinFilter" data-value="${v}">${l}</button>`).join('')}
       </div>
     </div>
+    <p class="ci-summary" id="ci-summary">${ciSummary()}</p>
     <div id="ci-list" aria-live="polite">${checkinList()}</div>` : `<div id="ci-list">${judgeCheckinList()}</div>`}
   </div>`;
 }
@@ -1731,7 +1762,15 @@ function checkinList() {
     if (ui.checkinFilter === 'partial') return `<div class="card">${emptyState({ title: 'Everyone is checked in', body: 'Every team member has arrived. Judges are on the other tab.' })}</div>`;
     return `<div class="card">${emptyState({ title: 'No teams yet', body: 'Add teams on the Teams screen and they’ll show up here.', action: `<button class="btn btn-primary" data-action="go" data-value="teams">Go to Teams</button>` })}</div>`;
   }
+  // Teams still waiting on people come first, the ones missing most at the top.
+  const left = (t) => t.members.filter((m) => !m.checkedIn).length;
+  list = [...list].sort((a, b) => left(b) - left(a) || a.name.localeCompare(b.name));
   return `<p class="sr-only">${list.length} teams shown</p><div class="ci-grid">${list.map(ciCard).join('')}</div>`;
+}
+function ciSummary() {
+  const ci = checkinStats(); const left = ci.total - ci.in;
+  const teams = state.teams.filter((t) => t.members.some((m) => !m.checkedIn)).length;
+  return left ? `<b class="num">${left} ${left === 1 ? 'person' : 'people'} still to arrive</b> across ${teams} ${teams === 1 ? 'team' : 'teams'}. They’re listed first.` : '<b>Everyone is checked in.</b>';
 }
 function ciCard(t) {
   const done = t.members.filter((m) => m.checkedIn).length, total = t.members.length, full = done === total;
@@ -1757,6 +1796,7 @@ function refreshCheckinList(focusSel) {
   const ci = checkinStats(); const jIn = state.judges.filter((j) => j.checkedIn).length;
   const tt = $('#tab-teams .count'), tj = $('#tab-judges .count');
   if (tt) tt.textContent = `${ci.in}/${ci.total}`; if (tj) tj.textContent = `${jIn}/${state.judges.length}`;
+  const sm = $('#ci-summary'); if (sm) sm.innerHTML = ciSummary();
   if (focusSel) { const el = $(focusSel); el && el.focus({ preventScroll: true }); }
 }
 
@@ -1764,6 +1804,23 @@ function refreshCheckinList(focusSel) {
    SCREEN: TEAMS (organizer)
    ===================================================================== */
 const SUB_ORDER = { missing: 0, late: 1, pending: 2, submitted: 3 };
+// Paper, slides and video in one cell: "2 of 3", with problems named underneath.
+function filesRank(t) { const st = CONFIG.deliverables.map((d) => subStatus(t, d.id)); return st.filter((x) => x === 'missing').length * -100 + st.filter((x) => x === 'late').length * -10 + st.filter((x) => x === 'submitted' || x === 'late').length; }
+function filesCell(t) {
+  const ds = CONFIG.deliverables; const st = ds.map((d) => [d, subStatus(t, d.id)]);
+  const n = st.filter(([, x]) => x === 'submitted' || x === 'late').length;
+  const missing = st.filter(([, x]) => x === 'missing').map(([d]) => d.label);
+  const late = st.filter(([, x]) => x === 'late').map(([d]) => d.label);
+  const note = missing.length ? `<span class="files-bad">${esc(missing.join(', '))} missing</span>` : late.length ? `<span class="files-late">${esc(late.join(', '))} late</span>` : n < ds.length ? `<span class="faint">${esc(st.filter(([, x]) => x === 'pending').map(([d]) => d.label).join(', '))} not due yet</span>` : '';
+  return `<div class="files-cell"><b class="num">${n} of ${ds.length}</b>${note}</div>`;
+}
+function teamMatches(t, q) { return !q || norm(t.name).includes(q) || norm(t.school).includes(q) || t.members.some((m) => norm(m.name).includes(q)); }
+function filterTeamRows() {
+  const q = norm(ui.teamsQuery.trim()); let shown = 0;
+  $$('#teams-body tr').forEach((tr) => { const ok = teamMatches(teamById(tr.dataset.id), q); tr.hidden = !ok; if (ok) shown++; });
+  const e = $('#teams-none'); if (e) { e.hidden = !!shown; e.querySelector('.q').textContent = ui.teamsQuery.trim(); }
+  const c = $('#teams-shown'); if (c) c.textContent = q ? `${shown} of ${state.teams.length} teams shown` : '';
+}
 function screenTeams() {
   const { key, dir } = ui.teamsSort;
   const roomIdx = (id) => CONFIG.rooms.findIndex((r) => r.id === id);
@@ -1773,22 +1830,28 @@ function screenTeams() {
       case 'r1': return t.r1 ? t.r1.slot * 10 + roomIdx(t.r1.room) : 999;
       case 'r2': return t.r2 ? t.r2.slot * 10 + roomIdx(t.r2.room) : 999;
       case 'checkin': return t.members.filter((m) => m.checkedIn).length;
+      case 'files': return filesRank(t);
       default: return SUB_ORDER[subStatus(t, key)];
     }
   };
   const rows = [...state.teams].sort((a, b) => { const va = val(a), vb = val(b); return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * dir || a.name.localeCompare(b.name); });
   const th = (k, label, cls = '') => `<th scope="col" class="${cls}" ${key === k ? `aria-sort="${dir === 1 ? 'ascending' : 'descending'}"` : ''}><button class="sort" data-action="sortTeams" data-value="${k}">${label}${icon(key === k ? (dir === 1 ? 'sortUp' : 'sortDown') : 'sort')}</button></th>`;
   return `${pageHead('Teams', `${state.teams.length} teams. Select a team for details, or sort by any column.`, `<button class="btn btn-secondary" data-action="go" data-value="schedule">${icon('door', 'icon-sm')}Room grid</button><button class="btn btn-primary" data-action="addTeam">${icon('plus', 'icon-sm')}Add team</button>`)}
+  ${state.teams.length ? `<div class="ci-toolbar"><div class="input-search" role="search">${icon('search')}
+    <label for="teams-search" class="sr-only">Search teams, schools or people</label>
+    <input id="teams-search" class="input input-xl" type="search" placeholder="Search by team, school or name" autocomplete="off" value="${esc(ui.teamsQuery)}" data-input="teamsSearch">
+  </div><p class="help" id="teams-shown" aria-live="polite"></p></div>` : ''}
   <section class="card card-flush" aria-label="Teams table">
     ${state.teams.length ? `<div class="table-wrap"><table class="table">
       <caption class="sr-only">Teams, sortable. Select a column heading to sort.</caption>
-      <thead><tr>${th('name', 'Team')}${th('wave', 'Wave')}${th('r1', 'Round 1')}${th('r2', 'Round 2')}${th('paper', 'Paper')}${th('slides', 'Slides')}${th('video', 'Video')}${th('checkin', 'Check-in', 'numcell')}</tr></thead>
-      <tbody>${rows.map((t) => `<tr class="clickable" data-action="openTeam" data-id="${t.id}">
+      <thead><tr>${th('name', 'Team')}${th('wave', 'Wave')}${th('r1', 'Round 1')}${th('r2', 'Round 2')}${th('files', 'Files')}${th('checkin', 'Check-in', 'numcell')}</tr></thead>
+      <tbody id="teams-body">${rows.map((t) => `<tr class="clickable" data-action="openTeam" data-id="${t.id}" ${teamMatches(t, norm(ui.teamsQuery.trim())) ? '' : 'hidden'}>
         <td><div class="team-cell"><button class="row-btn" data-action="openTeam" data-id="${t.id}">${esc(t.name)}</button><span>${esc(t.school)}</span></div></td>
         <td class="num">${t.wave + 1}<span class="faint" style="font-size:15px;display:block">${fmtShort(toMin(CONFIG.waves[t.wave]))}</span></td>
         <td class="num" style="white-space:nowrap">${slotLabel(t, 1)}</td><td class="num" style="white-space:nowrap">${slotLabel(t, 2)}</td>
-        <td>${subPill(t, 'paper')}</td><td>${subPill(t, 'slides')}</td><td>${subPill(t, 'video')}</td>
-        <td class="numcell num">${t.members.filter((m) => m.checkedIn).length}/${t.members.length}</td></tr>`).join('')}</tbody></table></div>`
+        <td>${filesCell(t)}</td>
+        <td class="numcell num">${t.members.filter((m) => m.checkedIn).length}/${t.members.length}</td></tr>`).join('')}</tbody></table></div>
+      <div id="teams-none" hidden>${emptyState({ title: 'No matching teams', body: 'Nothing matches “<span class="q"></span>”. Try a first name, a team or a school.', action: '<button class="btn btn-secondary" data-action="clearTeamsSearch">Clear search</button>' })}</div>`
       : emptyState({ title: 'No teams yet', body: 'Add your first team to generate room assignments.', action: `<button class="btn btn-primary" data-action="addTeam">${icon('plus', 'icon-sm')}Add team</button>` })}
   </section>`;
 }
@@ -1884,7 +1947,7 @@ function screenJudging() {
       return `<div class="queue-item ${tone === 'accent' ? 'is-now' : ''}"><div class="qtime num">${fmtShort(st)}<small>${tone === 'neutral' ? `in ${countdownSpan(st)}` : ''}</small></div>
         <div class="t"><strong>${esc(t.name)}</strong><span>${esc(t.school)}</span></div>
         ${pill(label, tone, tone === 'accent' ? 'pill-live' : '')}
-        <button class="btn ${tone === 'accent' ? 'btn-primary' : 'btn-secondary'} btn-sm" data-action="openScoring" data-id="${t.id}" aria-label="${s && s.locked ? 'Review' : s ? 'Continue scoring' : 'Score'} ${esc(t.name)}">${s && s.locked ? 'Review' : s ? 'Continue' : 'Score'}</button></div>`;
+        ${tone === 'neutral' && !s ? `<span class="q-later">Opens at ${fmtShort(st)}</span>` : `<button class="btn ${tone === 'accent' ? 'btn-primary' : 'btn-secondary'} btn-sm" data-action="openScoring" data-id="${t.id}" aria-label="${s && s.locked ? 'Review' : s ? 'Continue scoring' : 'Score'} ${esc(t.name)}">${s && s.locked ? 'Review' : s ? 'Continue' : 'Score'}</button>`}</div>`;
     }).join('') : emptyState({ title: `No presentations in ${room.name} this round`, body: 'If that looks wrong, ask the organizer desk to check the room grid.' })}
   </section>
   <p class="help" style="margin-top:12px">Scores are normalized per judge, so use the full 1 to 10 range and stay consistent. Only the current round is shown.</p>`;
@@ -2045,7 +2108,7 @@ function screenResults() {
     <button class="btn btn-secondary" data-action="exportScores">${icon('download', 'icon-sm')}Export scores</button>
     <button class="btn btn-ghost" data-action="fillScores">Fill demo scores</button>`)}
   <div class="notice" style="margin-bottom:16px">${icon('info')}<span>Each judge’s totals are converted to z-scores (distance from that judge’s own average), then averaged per team. A tough judge and a generous one count the same. Ties break on ${esc((CONFIG.rubric.find((c) => c.tiebreak) || CONFIG.rubric[0]).label)}. ${hidden ? '<strong>Team names are hidden</strong> so this screen is safe to have on a projector.' : ''}</span></div>
-  <div class="grid-2 side">
+  <div class="stack" style="gap:40px">
     <section class="card card-flush" aria-label="Ranking">
       <div class="table-wrap"><table class="table">
         <caption class="sr-only">Preliminary ranking, top ${top} highlighted</caption>
@@ -2058,7 +2121,7 @@ function screenResults() {
           <td class="numcell num">${r.tb === null ? '–' : r.tb.toFixed(1)}</td>
           <td>${r.eligible ? pill('Submitted', 'success') : subPill(r.team, 'slides')}</td></tr>`).join('')}</tbody></table></div>
     </section>
-    <div class="stack">
+    <div class="grid-2 even">
       <section class="card card-flush" aria-labelledby="pj-h"><div class="card-head" style="padding-bottom:12px;border-bottom:1px solid var(--border)"><h2 id="pj-h">Judges not yet submitted</h2></div>
         ${pendingJudges.length ? `<div class="list-rows">${pendingJudges.map(({ j, n }) => `<div class="list-row"><div class="t"><strong>${esc(j.name)}</strong><span>${esc(roomById(j.room).name)}, ${n} overdue${j.checkedIn ? '' : ', not checked in'}</span></div><button class="btn btn-ghost btn-sm" data-action="remindJudge" data-id="${j.id}">${icon('send', 'icon-sm')}Remind</button></div>`).join('')}</div>`
           : `<div class="card-body">${emptyState({ title: 'Every finished slot is scored', body: 'Judges appear here when a presentation has ended and their score isn’t locked.' })}</div>`}
@@ -2182,8 +2245,11 @@ function screenAnnouncements() {
     ${org ? `<section class="card" aria-labelledby="ann-new"><div class="card-head"><h2 id="ann-new">New announcement</h2></div><div class="card-body">
       <form id="ann-form" novalidate>
         <div class="field"><label class="label" for="ann-text">Message</label><textarea class="textarea" id="ann-text" maxlength="200" placeholder="Round 2 starts in 10 minutes. Head to your rooms." data-input="annCount" aria-describedby="ann-count ann-err"></textarea><div class="row"><span class="error-text" id="ann-err" hidden></span><span class="spacer"></span><span class="char-count" id="ann-count">0/200</span></div></div>
-        <fieldset class="field" style="border:0;padding:0;margin:12px 0 0"><legend class="label" style="margin-bottom:6px">Priority</legend>
-          <div class="seg" role="radiogroup" aria-label="Priority"><button type="button" role="radio" aria-checked="true" data-action="annLevel" data-value="info">Info</button><button type="button" role="radio" aria-checked="false" data-action="annLevel" data-value="urgent">Urgent</button></div></fieldset>
+        <fieldset class="field" style="border:0;padding:0;margin:12px 0 0"><legend class="label" style="margin-bottom:8px">Priority</legend>
+          <div class="prio">
+            <label class="prio-opt"><input type="radio" name="ann-level" value="info" checked data-change="annLevel"><span><b>Info</b><small>A peach banner at the top. People can dismiss it.</small></span></label>
+            <label class="prio-opt is-urgent"><input type="radio" name="ann-level" value="urgent" data-change="annLevel"><span><b>Urgent</b><small>A dark banner on every screen, marked “Urgent”. Use for changes people must act on.</small></span></label>
+          </div></fieldset>
         <div class="btn-row" style="margin-top:20px"><button class="btn btn-primary" type="submit">${icon('send', 'icon-sm')}Post announcement</button></div>
       </form></div></section>` : ''}
     <section class="card card-flush" aria-labelledby="ann-list" style="${org ? '' : 'max-width:760px'}"><div class="card-head" style="padding-bottom:12px;border-bottom:1px solid var(--border)"><h2 id="ann-list">Posted</h2><span class="sub">${list.length}</span></div>
@@ -2235,7 +2301,8 @@ const actions = {
   setRole: (el) => setRole(el.dataset.value, '#role-btn'),
   toggleRoleMenu: () => setRoleMenu(!ui.roleMenu),
   showLanding: () => { closeAllOverlays(); setRoleMenu(false); setPopover(false); showLanding(); },
-  enterApp: (el) => enterApp(el.dataset.role),
+  enterApp: (el) => enterApp(el.dataset.role || 'public'),
+  clearTeamsSearch: () => { ui.teamsQuery = ''; const i = $('#teams-search'); if (i) { i.value = ''; i.focus(); } filterTeamRows(); },
   landingTop: () => window.scrollTo(0, 0),
   goHome: () => { closeAllOverlays(); setPopover(false); go(routesFor(state.role)[0]); },
   togglePopover: () => setPopover(!ui.popover),
@@ -2381,7 +2448,6 @@ const actions = {
   fillFinals: () => { const r = rng(7); finalRanking().panel.forEach((j) => state.finalists.forEach((tid, i) => { const k = `${j.id}|${tid}`; if (typeof state.finalsScores[k] !== 'number') state.finalsScores[k] = Math.round(44 - i * 2 + (r() - 0.5) * 8); })); rerender('[data-action="fillFinals"]'); toast('Filled sample finals scores'); },
 
   // Announcements
-  annLevel: (el) => { annLevel = el.dataset.value; $$('[data-action="annLevel"]').forEach((b) => b.setAttribute('aria-checked', b.dataset.value === annLevel)); },
   deleteAnnouncement: async (el) => {
     if (!await confirmDialog({ title: 'Delete this announcement?', message: 'It disappears for everyone, including the banner.', confirmLabel: 'Delete', danger: true })) return;
     state.announcements = state.announcements.filter((a) => a.id !== el.dataset.id); rerender(); toast('Announcement deleted');
@@ -2410,11 +2476,13 @@ const changes = {
     rerender(); toast(late ? `${d.label} uploaded after the deadline. It’s marked late.` : `${d.label} uploaded`, { tone: late ? 'info' : 'success' });
   },
   toggleFinalist: (el) => { const id = el.dataset.id; state.finalists = el.checked ? [...state.finalists, id] : state.finalists.filter((x) => x !== id); rerender('#fin-' + id); },
+  annLevel: (el) => { annLevel = el.value; },
   setVideoWinner: (el) => { state.videoWinner = el.value; saveState(); toast(el.value ? `${teamById(el.value).name} selected for Top Sponsor Video` : 'Selection cleared'); },
 };
 const inputs = {
   clockSlider: (el) => setClock(+el.value, true),
   checkinSearch: (el) => { ui.checkinQuery = el.value; refreshCheckinList(); },
+  teamsSearch: (el) => { ui.teamsQuery = el.value; filterTeamRows(); },
   setComments: (el) => { const s = ensureDraft(); s.comments = el.value; afterDraftChange(s); },
   annCount: (el) => { $('#ann-count').textContent = `${el.value.length}/200`; },
   finalsScore: (el) => {
@@ -2533,7 +2601,7 @@ function init() {
     if (state.clockRunning) state.clockSec = Math.min(state.clockSec + 1, toMin(CONFIG.clock.max) * 60);
     updateLive();
     const m = Math.floor(state.clockSec / 60);
-    if (m !== lastMinute) { lastMinute = m; renderRail(); renderBanner(); softRender(); if (m % 5 === 0) saveState(); }
+    if (m !== lastMinute) { lastMinute = m; renderRail(); renderBanner(); softRender(); const lt = $('#lp-today'); if (lt && !$('#landing').hidden) lt.innerHTML = landingToday(); if (m % 5 === 0) saveState(); }
   }, 1000);
   setInterval(() => { if (!timer.running) return; const t = performance.now(); timer.remaining -= (t - timer.last) / 1000; timer.last = t; paintTimer(); }, 200);
 }
