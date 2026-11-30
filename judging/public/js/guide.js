@@ -33,6 +33,13 @@ function demo() {
         <div class="d-bar"><b>78.5</b><small>/100</small><span class="d-btn">Submit</span></div>
       </div>
       <div class="d-screen d-s3">
+        <p class="d-over">Round 1 · 1:15 PM</p>
+        <p class="d-title">Burnaby</p>
+        <p class="d-crit">Local empathy <span>25%</span></p>
+        ${cells(8)}
+        <p class="d-crit">Clear numbers <span>25%</span></p>
+        ${cells(7)}
+        <div class="d-scrim"></div>
         <div class="d-sheet">
           <p class="d-team">Submit score for Burnaby?</p>
           <p class="d-big">78.5<small>/100</small></p>

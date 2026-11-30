@@ -11,10 +11,13 @@
   .j-tabs { position: fixed; top: 72px; left: 20px; width: 190px; flex-direction: column; padding: 0; margin: 0; }
   .j-tabs a { justify-content: flex-start; padding: 0 14px; background: transparent; flex: none; }
   .j-tabs a[aria-current='page'] { background: var(--accent-soft); box-shadow: none; }
+  /* Keep the page clear of the left menu: centre it in the space to the menu's right. */
+  .j-tabs ~ .j-main { margin-left: max(240px, calc((100% - var(--page-w, var(--judge-max))) / 2)); margin-right: auto; }
+  .j-tabs ~ .j-main.guide { --page-w: 1040px; max-width: min(1040px, calc(100% - 270px)); }
 }
 
 .j-main.guide { max-width: 1040px; }
-.g-hero { padding: 8px 0 6px; display: grid; gap: 18px; align-items: end; }
+.g-hero { padding: 8px 0 6px; display: grid; gap: 18px; align-items: center; }
 @media (min-width: 860px) { .g-hero { grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; } }
 .g-hero-side { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 16px; }
 .g-hero-side .g-where { margin: 8px 0 14px; padding: 0; border: 0; background: none; }
@@ -77,7 +80,8 @@
 .d-bar b { font-size: 18px; font-weight: 800; }
 .d-bar small { color: var(--text-3); }
 .d-bar .d-btn { margin-left: auto; align-self: center; }
-.d-s3 { background: rgba(28, 20, 16, 0.45); padding: 0; }
+.d-s3 { padding: 34px 14px 14px; }
+.d-scrim { position: absolute; inset: 0; border-radius: 24px; background: rgba(28, 20, 16, 0.5); }
 .d-sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 18px 18px 24px 24px; padding: 16px 14px; }
 .d-big { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
 .d-big small { font-size: 12px; color: var(--text-3); font-weight: 600; }
@@ -134,3 +138,6 @@
   64% { opacity: 1; left: 107px; top: 375px; transform: scale(0.7); }
   66%, 100% { opacity: 0; left: 107px; top: 375px; transform: scale(1); }
 }
+
+/* Behind the confirm sheet the picks stay filled. */
+.d-s3 .d-pick { animation: none !important; background: var(--accent); color: #fff; border-color: var(--accent); }
