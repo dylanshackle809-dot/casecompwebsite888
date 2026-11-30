@@ -318,7 +318,8 @@ body.judge { font-size: 1.0625rem; background: var(--bg); }
 .login-card h1 { font-size: var(--fs-2xl); margin: 28px 0 6px; }
 .login-card .lead { color: var(--text-2); margin-bottom: 22px; }
 .input-code { font-family: var(--font-mono); font-size: 1.5rem; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; min-height: 60px; border-radius: var(--r-lg); }
-.login-foot { margin-top: 28px; font-size: var(--fs-sm); color: var(--text-3); text-align: center; }
+.login-foot { margin-top: 20px; font-size: var(--fs-sm); color: var(--text-3); text-align: center; }
+.login-admin { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); display: grid; gap: 8px; text-align: center; font-size: var(--fs-sm); color: var(--text-3); }
 
 /* Room home */
 .room-head { margin-bottom: 18px; }

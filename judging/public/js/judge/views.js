@@ -226,7 +226,8 @@ function showLogin(message = '', code = '') {
           <p id="code-err" class="field-error" role="alert"></p>
           <button class="btn btn-primary btn-lg btn-block mt-3" type="submit">Sign in</button>
         </form>
-        <p class="login-foot">No code? Ask an organizer. · <a href="/admin">Organizer sign-in</a></p>
+        <p class="login-foot">No code? Ask an organizer.</p>
+        <div class="login-admin"><span>Organizer?</span><a class="btn btn-secondary btn-block" href="/admin">Go to the admin panel${icon("arrowRight")}</a></div>
       </div>
     </main>`
   );
