@@ -96,7 +96,7 @@ async function handle(req, env, url) {
       url,
       db: env.DB,
       params,
-      ip: req.headers.get('cf-connecting-ip') || 'local',
+      ip: req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local',
       secure: url.protocol === 'https:',
       body: {},
     };
