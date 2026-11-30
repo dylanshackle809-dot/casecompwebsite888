@@ -12,5 +12,8 @@
   },
   "devDependencies": {
     "wrangler": "^4.50.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
   }
 }
