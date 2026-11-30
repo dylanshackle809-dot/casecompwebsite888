@@ -310,7 +310,8 @@ route('GET', '/api/winners', null, async (ctx) => {
 
 route('POST', '/api/judge/login', null, async (ctx) => {
   if (await tooManyAttempts(ctx.db, ctx.ip, 'judge')) fail(429, 'Too many tries. Wait a few minutes, then try again.');
-  const code = normCode(ctx.body.code);
+  const typed = String(ctx.body.code || '');
+  const code = normCode(typed.match(/\/j\/([A-Za-z0-9-]+)/)?.[1] ?? typed); // a pasted sign-in link works too
   const judge =
     code.length >= 6 &&
     (await first(ctx.db, `SELECT j.* FROM judges j JOIN events e ON e.id = j.event_id WHERE j.code = ? AND e.archived = 0`, code));
