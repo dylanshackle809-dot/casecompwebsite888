@@ -420,8 +420,21 @@ route('GET', '/api/judge/me', 'judge', async (ctx) => {
       name: event.name,
       date: event.date,
       venue: event.venue,
-      settings: { slotMinutes: settings.slotMinutes, graceMinutes: settings.graceMinutes, helpText: settings.helpText },
+      settings: {
+        slotMinutes: settings.slotMinutes,
+        graceMinutes: settings.graceMinutes,
+        helpText: settings.helpText,
+        caseTitle: settings.caseTitle,
+        caseSummary: settings.caseSummary,
+      },
     },
+    // The presentation rubric, for the judge's Home guide (shown even before a round opens).
+    rubric: (() => {
+      const rounds = d.rounds.filter((r) => !ENTRY_KINDS.includes(r.kind));
+      const r = rounds.find((x) => mine.some((a) => a.roundId === x.id)) || rounds.find((x) => x.kind === 'prelim');
+      const f = r && d.forms.find((x) => x.id === r.formId);
+      return f ? { name: f.name, criteria: f.criteria, speaker: f.speaker } : null;
+    })(),
     assignments,
     scores: d.scores
       .filter((s) => s.judgeId === judge.id)
@@ -714,6 +727,10 @@ function cleanSetting(k, v) {
       return !!v;
     case 'helpText':
       return str(v, 200);
+    case 'caseTitle':
+      return str(v, 160);
+    case 'caseSummary':
+      return str(v, 1500);
     default:
       return v;
   }

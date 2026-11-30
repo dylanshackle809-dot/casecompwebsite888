@@ -4,6 +4,7 @@ import { api } from '../lib/api.js';
 import { indexState, overdueCount } from './model.js';
 
 const PAGES = [
+  { key: 'home', label: 'Home', icon: 'home', load: () => import('./home.js') },
   { key: 'live', label: 'Live', icon: 'live', load: () => import('./live.js') },
   { key: 'results', label: 'Results', icon: 'trophy', load: () => import('./results.js') },
   { key: 'scores', label: 'Scores', icon: 'list', load: () => import('./scores.js') },
@@ -65,7 +66,7 @@ export async function mount(el, ctx) {
     return mod.mount(root, ctxFor(), path);
   }
 
-  const key = path.split('/')[2] || 'live';
+  const key = path.split('/')[2] || 'live'; // /admin opens Live; Home is one click away
   const def = PAGES.find((p) => p.key === key) || PAGES[0];
   ensureShell();
   if (page?.key !== def.key) {
@@ -252,7 +253,7 @@ function ensureShell() {
     html`<div class="a-app">
       <div class="a-scrim" data-a="close-nav"></div>
       <aside class="a-side" id="a-side" aria-label="Admin">
-        <a class="brand" href="/admin"><span class="brand-text">Appertain Metro<small>Judging admin</small></span></a>
+        <a class="brand" href="/admin/home"><span class="brand-text">Appertain Metro<small>Judging admin</small></span></a>
         <div class="a-event" id="a-event"></div>
         <nav class="a-nav" id="a-nav" aria-label="Sections"></nav>
         <div class="a-me" id="a-me"></div>

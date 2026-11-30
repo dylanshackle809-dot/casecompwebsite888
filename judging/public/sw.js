@@ -2,11 +2,13 @@
 // App files come from the network first (so updates show up straight away) and fall back to the
 // cached copy when the network is slow or down. API calls are never cached here; the judge app keeps
 // its own copy of scores on the device.
-const CACHE = 'amj-shell-v1';
+const CACHE = 'amj-shell-v2';
 const SHELL = [
   '/',
   '/css/tokens.css',
   '/css/app.css',
+  '/css/guide.css',
+  '/js/guide.js',
   '/js/app.js',
   '/js/lib/ui.js',
   '/js/lib/api.js',

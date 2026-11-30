@@ -29,6 +29,7 @@ export function view(ctx) {
       <dt>Date</dt><dd>${ev.date ? fmtDate(ev.date) : notSet}</dd>
       <dt>Venue</dt><dd>${ev.venue || notSet}</dd>
       <dt>Help line for judges</dt><dd>${s.helpText || notSet}</dd>
+      <dt>Case</dt><dd>${s.caseTitle || html`<span class="muted">Not set (judges see a placeholder)</span>`}</dd>
     </dl></div>
   </section>
 
@@ -147,9 +148,12 @@ function eventDialog(ctx) {
         <div class="field"><label class="label" for="ev-venue">Venue</label><input class="input" id="ev-venue" name="venue" value="${ev.venue}" maxlength="160"></div>
       </div>
       <div class="field"><label class="label" for="ev-help">Help line for judges</label><input class="input" id="ev-help" name="helpText" value="${ev.settings.helpText}" maxlength="200">
-        <p class="help">Shown at the bottom of every judge's screen.</p></div>`,
+        <p class="help">Shown at the bottom of every judge's screen.</p></div>
+      <div class="field"><label class="label" for="ev-case">Case title</label><input class="input" id="ev-case" name="caseTitle" value="${ev.settings.caseTitle}" maxlength="160" placeholder="e.g. Rethinking the corner store"></div>
+      <div class="field"><label class="label" for="ev-summary">What the case is about</label><textarea class="input" id="ev-summary" name="caseSummary" rows="4" maxlength="1500">${ev.settings.caseSummary}</textarea>
+        <p class="help">Judges read this on their Home page. A short paragraph is plenty. Line breaks are kept.</p></div>`,
     actions: [{ label: 'Cancel', value: 'cancel' }, { label: 'Save', value: 'save', kind: 'btn-primary' }],
-    onAction: (v, d) => ctx.call('/admin/event', { name: d.name, date: d.date, venue: d.venue, settings: { helpText: d.helpText } }, { ok: 'Saved' }),
+    onAction: (v, d) => ctx.call('/admin/event', { name: d.name, date: d.date, venue: d.venue, settings: { helpText: d.helpText, caseTitle: d.caseTitle, caseSummary: d.caseSummary } }, { ok: 'Saved' }),
   });
 }
 
