@@ -58,12 +58,14 @@ export function on(root, type, selector, fn, signal) {
   );
 }
 
+/**
+ * After a page change, tell screen readers which page this is. Focus moves back to the page itself
+ * rather than onto the heading, so browsers don't draw a text caret in the heading.
+ */
 export function focusHeading(root) {
   const h = root.querySelector('h1');
-  if (h) {
-    h.setAttribute('tabindex', '-1');
-    h.focus({ preventScroll: false });
-  }
+  if (h) announce(h.textContent.trim());
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 }
 
 export function announce(text) {
