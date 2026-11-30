@@ -752,7 +752,9 @@ function bind(signal) {
     doLogin(form);
   }, signal);
   on(root, 'input', '#code', (e, input) => {
-    const raw = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    // A pasted sign-in link (…/j/ABCD2345) counts as its code.
+    const link = input.value.match(/\/j\/([A-Za-z0-9-]+)/);
+    const raw = (link ? link[1] : input.value).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
     input.value = formatCode(raw);
     input.removeAttribute('aria-invalid');
     $('#code-err', root).textContent = '';
