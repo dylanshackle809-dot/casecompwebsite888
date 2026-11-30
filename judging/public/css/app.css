@@ -27,8 +27,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 [tabindex='-1']:focus { outline: none; }
 /* Show the normal arrow over plain text (it still selects); the text cursor only where you can type. */
-body { cursor: default; }
-input, textarea, select, [contenteditable='true'] { cursor: text; }
+body { cursor: default; caret-color: transparent; }
+input, textarea, select, [contenteditable='true'] { cursor: text; caret-color: auto; }
 input[type='checkbox'], input[type='radio'], input[type='file'], select, label:has(> input[type='checkbox']), label:has(> input[type='radio']) { cursor: pointer; }
 a, button, summary, [role='button'] { cursor: pointer; }
 ::selection { background: var(--accent-soft); }
