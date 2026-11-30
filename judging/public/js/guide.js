@@ -1,6 +1,6 @@
 // Judge guide (Home): what to do on the day, a short animated demo, the rubric, and what the
 // competition and this year's case are about. Shown to judges, and to admins as a preview.
-import { html, icon, fmtDate, firstName } from './lib/ui.js';
+import { html, icon, firstName } from './lib/ui.js';
 
 const DEFAULT_RUBRIC = [
   { name: 'Local empathy', weight: 25, hint: 'The idea is grounded in what real residents need' },
@@ -54,10 +54,10 @@ function demo() {
       <span class="d-tap"></span>
     </div>
     <ol class="g-steps">
-      <li class="g-step1"><b>Open your room.</b> The team presenting now is at the top in orange. Tap <i>Score</i>.</li>
-      <li class="g-step2"><b>Tap a score for each criterion,</b> 1 (weak) to 10 (outstanding). The total out of 100 adds itself up.</li>
-      <li class="g-step3"><b>Add a comment if you like,</b> then press <i>Submit</i> and confirm. Each score takes a minute or two.</li>
-      <li class="g-step4"><b>Done.</b> The score locks and you're taken to the next team. No wifi? It saves on your phone and sends later.</li>
+      <li class="g-step1"><b>Open your room.</b> The team presenting now is at the top. Tap <i>Score</i>.</li>
+      <li class="g-step2"><b>Tap a score for each criterion,</b> from 1 (weak) to 10 (outstanding).</li>
+      <li class="g-step3"><b>Add a comment,</b> then press <i>Submit</i> and confirm.</li>
+      <li class="g-step4"><b>Done.</b> The score locks and you move on to the next team.</li>
     </ol>
   </div>`;
 }
@@ -73,15 +73,14 @@ export function guideView({ name = '', event, rubric = null, assignments = [], a
   return html`
     <section class="g-hero">
       <div>
-        <p class="overline">${[event.name, event.date && fmtDate(event.date), event.venue].filter(Boolean).join(' · ')}</p>
         <h1>${name ? `Welcome, ${firstName(name)}` : 'Welcome, judges'}</h1>
-        <p class="g-lead">Thank you for judging. Everything you need for the day is on this page, and it takes about two minutes to read.</p>
+        <p class="g-lead">Thanks for judging today. Here's how it works.</p>
       </div>
       ${where.length || !admin
         ? html`<div class="g-hero-side">
             ${where.length
-              ? html`<p class="overline">Where you're judging</p><ul class="g-where">${where.map(
-                  (a) => html`<li>${icon('door')}<span><b>${a.round.name}:</b> ${a.room ? `${a.room.name}${a.room.location ? ' · ' + a.room.location : ''}` : 'Finals panel'}</span></li>`
+              ? html`<h2 class="g-where-h">Where you're judging</h2><ul class="g-where">${where.map(
+                  (a) => html`<li><b>${a.round.name}:</b> ${a.room ? `${a.room.name}${a.room.location ? ', ' + a.room.location : ''}` : 'Finals panel'}</li>`
                 )}</ul>`
               : ''}
             ${admin ? '' : html`<a class="btn btn-primary btn-lg btn-block" href="/">Go to my room${icon('arrowRight')}</a>`}
@@ -117,7 +116,7 @@ export function guideView({ name = '', event, rubric = null, assignments = [], a
 
     <section class="g-sec" aria-labelledby="g-rubric">
       <h2 id="g-rubric">What you're scoring</h2>
-      <p class="g-p">Score each criterion from 1 to 10. The site weights them and works out the total out of 100. The hint under each one is on your scoring screen too.</p>
+      <p class="g-p">Each is scored 1 to 10, then weighted into a total out of 100.</p>
       <div class="table-wrap mt-3"><table class="table">
         <thead><tr><th scope="col">Criterion</th><th scope="col" class="num">Weight</th><th scope="col">What to look for</th></tr></thead>
         <tbody>${criteria.map((c) => html`<tr><td class="t-name">${c.name}</td><td class="num">${c.weight}%</td><td>${c.hint || ''}</td></tr>`)}</tbody>

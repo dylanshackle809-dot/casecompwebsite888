@@ -113,7 +113,7 @@ function prelimTab(ctx, res) {
             const otherRank = norm ? r.rawRank : r.adjRank;
             return html`<tr class="${chosen.has(r.teamId) ? 'is-hl' : ''}">
               <td class="num rank">${r.rank ?? '—'}</td>
-              <td><span class="t-name">${r.name}</span><span class="t-sub" style="display:block">${r.school}</span></td>
+              <td><span class="t-name nowrap">${r.name}</span><span class="t-sub" style="display:block">${r.school}</span></td>
               ${g.rounds.map((rd) => html`<td class="num">${fmt(r.byRound[rd.id]?.[norm ? 'adj' : 'raw'])}</td>`)}
               <td class="num strong">${fmt(norm ? r.adj : r.raw)}${r.decidedBy != null ? html`<span class="t-sub" style="display:block">won on ${tb[r.decidedBy]?.name}</span>` : ''}</td>
               <td class="num muted">${fmt(other)}${otherRank ? html` <span class="xs">(#${otherRank})</span>` : ''}</td>
@@ -319,8 +319,8 @@ export function view(ctx) {
   const unresolved = (g) => (g?.rows || []).some((r) => r.tie && !r.tie.resolved && tieMatters(g.kind, r, g.rows, ctx.st));
   const flags = { prelim: unresolved(res.prelim), finals: unresolved(res.finals), awards: unresolved(res.deliverable) || unresolved(res.spotlight) };
   return html`<div class="page-head">
-      <div><h1>Results</h1><p class="sub">Only admins see this. Judges never see rankings.</p></div>
-      <div class="row">${ctx.st.event.published ? html`<span class="tag tag-ok">${icon('check', 'ic-sm')}Published</span>` : html`<span class="tag">${icon('lock', 'ic-sm')}Private</span>`}
+      <div><h1>Results</h1></div>
+      <div class="row">${ctx.st.event.published ? html`<span class="tag tag-ok">${icon('check', 'ic-sm')}Published</span>` : html`<span class="tag">Private</span>`}
         <span class="small muted">${summary.awards.length} of 6 awards decided</span></div>
     </div>
     <nav class="tabs" aria-label="Results sections">${tabs.map(

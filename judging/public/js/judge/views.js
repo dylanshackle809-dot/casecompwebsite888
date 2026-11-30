@@ -161,8 +161,8 @@ function syncBadge() {
 
 function navTabs(active) {
   return html`<nav class="j-tabs" aria-label="Judging">
-    <a href="/home" ${active === 'guide' ? html`aria-current="page"` : ''}>${icon('home')}Home</a>
-    <a href="/" ${active === 'home' ? html`aria-current="page"` : ''}>${icon('door')}My room</a>
+    <a href="/home" ${active === 'guide' ? html`aria-current="page"` : ''}>Home</a>
+    <a href="/" ${active === 'home' ? html`aria-current="page"` : ''}>My room</a>
   </nav>`;
 }
 
@@ -331,35 +331,31 @@ function hero(a, info) {
   const scorable = info.filter((x) => x.status !== 'recused');
   const done = scorable.filter((x) => x.status === 'submitted' || x.status === 'pending').length;
   if (scorable.length && done === scorable.length) {
-    return html`<section class="hero hero-done" aria-label="Progress">
-      <p class="overline">${icon('check', 'ic-sm')}All done</p>
-      <h2>All ${scorable.length} teams submitted</h2>
-      <p class="hero-sub">Thank you. You can still open any team to review your score.</p>
-    </section>`;
+    return html`<p class="done-line" role="status"><b>All ${scorable.length} submitted.</b> You can still open a team to check it.</p>`;
   }
   const now = info.find((x) => x.phase === 'now');
   if (now) {
     if (now.status === 'recused') {
       return html`<section class="hero hero-next" aria-label="Presenting now">
-        <p class="overline">Presenting now · until ${fmtTime(fromMinutes(now.end))}</p>
+        <p class="overline">Presenting until ${fmtTime(fromMinutes(now.end))}</p>
         <h2>${now.s.name}</h2>
         <p class="hero-sub muted">You're recused from this team, so sit this one out.</p>
       </section>`;
     }
     const sub = now.status === 'submitted' || now.status === 'pending';
     return html`<section class="hero hero-now" aria-label="Presenting now">
-      <p class="overline"><span class="live-dot" aria-hidden="true"></span>Presenting now · ${fmtTime(now.s.start)}–${fmtTime(fromMinutes(now.end))}</p>
+      <p class="overline"><span class="live-dot" aria-hidden="true"></span>Presenting now, ${fmtTime(now.s.start)}–${fmtTime(fromMinutes(now.end))}</p>
       <h2>${now.s.name}</h2>
       ${now.s.school ? html`<p class="hero-sub">${now.s.school}</p>` : ''}
       <a class="btn btn-dark btn-lg btn-block" href="${scoreHref(a, now.s)}" data-fk="hero">
-        ${sub ? html`${icon('check')}Submitted · review` : html`Score ${now.s.name}${icon('arrowRight')}`}
+        ${sub ? 'Submitted, review it' : html`Score ${now.s.name}${icon('arrowRight')}`}
       </a>
     </section>`;
   }
   const late = scorable.filter((x) => x.overdue);
   const next = late[0] || info.find((x) => x.phase === 'upcoming' && x.status !== 'recused') || scorable.find((x) => x.status !== 'submitted' && x.status !== 'pending');
   if (!next) return '';
-  const label = next.overdue ? 'Still to score' : next.phase === 'upcoming' ? `Up next${next.s.start ? ' · ' + fmtTime(next.s.start) : ''}` : 'Next to score';
+  const label = next.overdue ? 'Still to score' : next.phase === 'upcoming' ? `Up next${next.s.start ? ' at ' + fmtTime(next.s.start) : ''}` : 'Next to score';
   return html`<section class="hero hero-next" aria-label="${label}">
     <p class="overline" style="${next.overdue ? 'color:var(--danger)' : ''}">${label}</p>
     <h2>${next.s.name}</h2>
@@ -371,7 +367,7 @@ function hero(a, info) {
 function laterList(list) {
   return html`<section class="later" aria-label="Later today">
     <h2 class="overline">Later today</h2>
-    <ul>${list.map((a) => html`<li><b>${a.round.name}</b> · ${a.room ? html`${a.room.name}${a.room.location ? ' · ' + a.room.location : ''}` : 'Scoring panel'}</li>`)}</ul>
+    <ul>${list.map((a) => html`<li><b>${a.round.name}:</b> ${a.room ? html`${a.room.name}${a.room.location ? ', ' + a.room.location : ''}` : 'Scoring panel'}</li>`)}</ul>
   </section>`;
 }
 
@@ -397,7 +393,7 @@ function homeView() {
   const done = scorable.filter((x) => x.status === 'submitted' || x.status === 'pending').length;
   const pct = scorable.length ? Math.round((done / scorable.length) * 100) : 0;
   const title = a.room ? a.room.name : a.round.name;
-  const meta = a.room ? [a.round.name, a.room.location].filter(Boolean).join(' · ') : a.round.kind === 'finals' ? 'Finals panel' : 'Scoring panel';
+  const meta = a.room ? [a.round.name, a.room.location].filter(Boolean).join(', ') : a.round.kind === 'finals' ? 'Finals panel' : 'Scoring panel';
 
   return html`${topBar()}${navTabs('home')}
     <main id="main" class="j-main" tabindex="-1">
@@ -408,7 +404,6 @@ function homeView() {
           </div></div>`
         : ''}
       <header class="room-head">
-        <p class="overline">${a.round.status === 'open' ? 'Now judging' : a.round.name}</p>
         <h1>${title}</h1>
         <p class="meta">${meta}</p>
         ${a.panel.length ? html`<p class="panel">With ${a.panel.join(', ')}</p>` : ''}
@@ -472,10 +467,10 @@ function scoreView(a, s, d) {
     <main id="main" class="j-main has-bar" tabindex="-1">
       ${offlineNote()}
       <header class="score-head">
-        <p class="overline">${[a.round.name, s.start ? fmtTime(s.start) : '', a.room?.name].filter(Boolean).join(' · ')}</p>
+        <p class="kicker">${[s.start ? fmtTime(s.start) : '', a.round.name].filter(Boolean).join(', ')}</p>
         <h1>${s.name}</h1>
         ${s.school ? html`<p class="sub">${s.school}</p>` : ''}
-        ${s.members.length ? html`<p class="members">${s.members.join(' · ')}</p>` : ''}
+        ${s.members.length ? html`<p class="members">${s.members.join(', ')}</p>` : ''}
       </header>
       ${s.link
         ? html`<a class="btn btn-secondary btn-block mt-3" href="${s.link}" target="_blank" rel="noopener noreferrer">${icon('external')}Open ${a.round.kind === 'spotlight' ? 'Spotlight video' : 'submission'}</a>`
@@ -531,7 +526,6 @@ function scoreView(a, s, d) {
 function lockedCard(d, next, a) {
   const pending = d.dirty;
   return html`<div class="locked-card ${pending ? 'pending' : ''}" role="status">
-    ${icon(pending ? 'sync' : 'lock')}
     <div class="grow">
       <p><b>${pending ? 'Submitted on this phone' : `Submitted${d.submittedAt ? ' at ' + fmtClock(d.submittedAt) : ''}`}</b></p>
       <p>${pending

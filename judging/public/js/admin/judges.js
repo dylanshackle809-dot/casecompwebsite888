@@ -32,14 +32,13 @@ export function view(ctx) {
 
   return html`${head}
     ${warnings.length
-      ? html`<div class="notice notice-warn" style="margin-bottom:14px">${icon('alert')}<div class="grow">
+      ? html`<div class="notice notice-warn" style="margin-bottom:16px"><div class="grow">
           <b>${plural(warnings.length, 'thing')} to check</b>
           <details class="disclose"><summary>Show ${icon('down', 'ic-sm')}</summary><ul class="explain">${warnings.map((w) => html`<li>${w.text}</li>`)}</ul></details>
         </div></div>`
       : ''}
     <div class="row-between" style="margin-bottom:12px">
       <div class="search" style="width:min(320px,100%)">${icon('search')}<input class="input" id="judge-search" type="search" placeholder="Search judges" aria-label="Search judges" value="${search}"></div>
-      <span class="small muted">Changes to rooms and conflicts save straight away.</span>
     </div>
     <div class="table-wrap"><table class="table">
       <thead><tr>
@@ -53,13 +52,13 @@ export function view(ctx) {
         const hay = [j.name, j.org, j.email].join(' ').toLowerCase();
         const conf = st.conflicts.filter((c) => c.judgeId === j.id);
         return html`<tr data-q="${hay}" ${q && !hay.includes(q) ? 'hidden' : ''}>
-          <td><span class="t-name">${j.name}</span>${j.role === 'head' ? html` <span class="tag tag-accent">Head</span>` : ''}
+          <td style="min-width:12rem"><span class="t-name nowrap">${j.name}</span>${j.role === 'head' ? html` <span class="tag tag-accent">Head</span>` : ''}
             <span class="t-sub" style="display:block">${j.org || j.email || ''}</span></td>
           ${ix.judgeRounds.map((r) => {
             const a = ix.asg(j.id, r.id);
             const label = `${j.name}, ${r.name}`;
             if (r.kind === 'prelim') {
-              return html`<td><select class="input input-sm" data-asg="${j.id}:${r.id}" aria-label="${label} room" ${ro ? 'disabled' : ''} style="min-width:104px">
+              return html`<td><select class="input input-sm" data-asg="${j.id}:${r.id}" aria-label="${label} room" ${ro ? 'disabled' : ''} style="min-width:8.5rem">
                 <option value="">—</option>${ix.rooms.map((room) => html`<option value="${room.id}" ${a?.roomId === room.id ? 'selected' : ''}>${room.name}</option>`)}</select></td>`;
             }
             return html`<td><label class="check" style="min-height:32px;font-size:0.875rem"><input type="checkbox" data-panel="${j.id}:${r.id}" ${a ? 'checked' : ''} ${ro ? 'disabled' : ''} aria-label="${label} panel">Panel</label></td>`;
@@ -72,13 +71,12 @@ export function view(ctx) {
             <span class="mono small">${formatCode(j.code)}</span>
             <button type="button" class="icon-btn" data-copy="${j.id}" aria-label="Copy ${j.name}'s judging link" title="Copy link">${icon('copy')}</button>
             ${j.email ? html`<button type="button" class="icon-btn" data-mail="${j.id}" aria-label="Email ${j.name} their link" title="Email link">${icon('mail')}</button>` : ''}
-            <span class="xs ${j.invitedAt ? 'st-ok' : 'muted'}" style="display:block">${j.invitedAt ? `Sent ${fmtDateTime(j.invitedAt)}` : 'Not sent'}${j.lastSeen ? ` · seen ${fmtDateTime(j.lastSeen)}` : ''}</span>
+            <span class="xs ${j.invitedAt ? 'st-ok' : 'muted'}" style="display:block">${j.invitedAt ? `Sent ${fmtDateTime(j.invitedAt)}` : 'Not sent'}${j.lastSeen ? `, seen ${fmtDateTime(j.lastSeen)}` : ''}</span>
           </td>
           <td class="actions">${ro ? '' : html`<button type="button" class="btn btn-ghost btn-sm" data-edit="${j.id}" aria-label="Edit ${j.name}">Edit</button>`}</td>
         </tr>`;
       })}</tbody>
-    </table></div>
-    <p class="help mt-2">Each judge only sees the room you pick for each round, and never scores a team they have a conflict with. "Panel" judges score every team in that round.</p>`;
+    </table></div>`;
 }
 
 function inviteText(ctx, j) {
