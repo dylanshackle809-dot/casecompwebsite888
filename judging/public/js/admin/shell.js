@@ -331,13 +331,13 @@ function drawNav() {
   render(
     $('#a-event', root),
     html`<b>${ev.name}</b>
-      ${ev.date ? html`<span class="muted">${fmtDate(ev.date)}</span>` : html`<span class="muted">Date not set</span>`}
+      ${ev.date ? html`<span>${fmtDate(ev.date)}</span>` : ''}
       <div class="row">
         ${ev.archived
           ? html`<span class="tag tag-warn">Archived</span>`
           : ev.published
-            ? html`<span class="tag tag-ok">${icon('check', 'ic-sm')}Winners published</span>`
-            : html`<span class="tag">Results private</span>`}
+            ? html`<span class="st-ok">Winners published</span>`
+            : html`<span>Results private</span>`}
       </div>`
   );
   render(
