@@ -1,0 +1,71 @@
+/* =====================================================================
+   Design tokens: the one place to change colours, type and shape.
+
+   To re-theme the whole site, change the "Brand" and "Now" values.
+   Every text colour below has at least 4.5:1 contrast on the surfaces
+   it is used on (WCAG 2.2 AA). Run `node test/contrast.mjs` after a change.
+   ===================================================================== */
+:root {
+  /* Brand: buttons, links, selected states */
+  --accent: #C2410C;          /* white text on it: 5.2:1 */
+  --accent-hover: #9A3412;    /* hover/pressed; also brand-coloured text on tints */
+  --accent-soft: #FFF0E5;     /* tinted backgrounds (selected rows, "now" row) */
+  --accent-line: #F9C9A6;     /* borders on tinted backgrounds */
+  --on-accent: #FFFFFF;
+
+  /* "Now": the team presenting right now */
+  --now: #FF8A3D;
+  --now-2: #F5731F;
+  --on-now: #1C1410;
+
+  /* Warm neutrals */
+  --bg: #F8F5F2;
+  --surface: #FFFFFF;
+  --surface-2: #F4EFEA;       /* hover, raised */
+  --surface-3: #E9E2DB;       /* tracks, pressed */
+  --line: #E5DED7;            /* dividers */
+  --line-2: #D3C8BE;          /* button outlines */
+  --line-strong: #8F7E71;     /* form field borders: 3.6:1 on white */
+  --text: #1C1410;
+  --text-2: #4D4038;
+  --text-3: #6B5D52;
+
+  /* Status. Crimson is only for problems (overdue, missing, conflict). */
+  --success: #1D6B43;
+  --success-soft: #E7F3EC;
+  --danger: #9F1239;
+  --danger-soft: #FCE8ED;
+  --warning: #8A4B08;         /* in progress / draft */
+  --warning-soft: #FFF3DC;
+
+  /* Dark surfaces (projector view, toasts) */
+  --dark: #1C1410;
+  --dark-2: #2B211B;
+  --on-dark: #FFF7F0;
+  --on-dark-2: #D8C9BC;
+
+  /* Type */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Consolas, Menlo, monospace;
+  --fs-xs: 0.8125rem;   /* 13px */
+  --fs-sm: 0.875rem;    /* 14px */
+  --fs-md: 1rem;        /* 16px */
+  --fs-lg: 1.125rem;    /* 18px */
+  --fs-xl: 1.375rem;    /* 22px */
+  --fs-2xl: 1.75rem;    /* 28px */
+  --fs-3xl: 2.25rem;    /* 36px */
+
+  /* Shape and depth */
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --shadow-1: 0 1px 2px rgba(28, 20, 16, 0.06), 0 1px 1px rgba(28, 20, 16, 0.03);
+  --shadow-2: 0 18px 44px -12px rgba(28, 20, 16, 0.28), 0 3px 8px rgba(28, 20, 16, 0.08);
+  --focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  --scrim: rgba(28, 20, 16, 0.48);
+
+  /* Layout */
+  --sidebar: 232px;
+  --judge-max: 640px;
+}

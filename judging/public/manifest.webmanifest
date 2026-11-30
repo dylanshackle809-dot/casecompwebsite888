@@ -1,0 +1,9 @@
+{
+  "name": "Appertain Metro Judging",
+  "short_name": "Judging",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F5F2",
+  "theme_color": "#C2410C",
+  "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,22 @@
+// Cloudflare Worker config. The Worker answers /api/*; everything else is a static file from ./public.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "appertain-judging",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "appertain-judging"
+      // After `npx wrangler d1 create appertain-judging`, paste the id it prints here:
+      // "database_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+    }
+  ],
+  "observability": { "enabled": true }
+}

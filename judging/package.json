@@ -1,0 +1,16 @@
+{
+  "name": "appertain-judging",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Judging website for Appertain Metro: scoring, live progress, results and exports.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/scoring.test.js",
+    "smoke": "node test/api.smoke.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.50.0"
+  }
+}
