@@ -220,6 +220,8 @@ export const DEFAULT_SETTINGS = {
   finalsStart: '17:00',
   normalize: false,
   helpText: 'Need help? Find an organizer at the registration desk.',
+  caseTitle: '',
+  caseSummary: '',
 };
 
 export const DEFAULT_FORMS = [

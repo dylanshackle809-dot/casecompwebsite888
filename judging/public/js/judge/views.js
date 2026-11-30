@@ -21,6 +21,7 @@ import {
 import { api } from '../lib/api.js';
 import { scoreTotal, toMinutes, fromMinutes } from '../lib/scoring.js';
 import * as store from './store.js';
+import { guideView } from '../guide.js';
 
 let root = null;
 let navigate = null;
@@ -84,6 +85,7 @@ function parse(path) {
   if (m) return { name: 'score', roundId: Number(m[1]), teamId: Number(m[2]) };
   m = path.match(/^\/room\/(\d+)\/?$/);
   if (m) return { name: 'room', roundId: Number(m[1]) };
+  if (/^\/home\/?$/.test(path)) return { name: 'guide' };
   return { name: 'home' };
 }
 
@@ -124,6 +126,14 @@ function draw() {
     document.title = 'Room scores · Judging';
     return render(root, roomView());
   }
+  if (route.name === 'guide') {
+    document.title = 'Home · Judging';
+    const me = store.state.me;
+    return render(
+      root,
+      html`${topBar()}${navTabs('guide')}<main id="main" class="j-main guide" tabindex="-1">${guideView({ name: me.judge.name, event: me.event, rubric: me.rubric, assignments: me.assignments })}</main>`
+    );
+  }
   document.title = 'My room · Judging';
   render(root, homeView());
 }
@@ -149,11 +159,18 @@ function syncBadge() {
   return html`<span class="sync ${cls}" id="sync-badge">${icon(ic)}<span>${text}</span></span>`;
 }
 
+function navTabs(active) {
+  return html`<nav class="j-tabs" aria-label="Judging">
+    <a href="/home" ${active === 'guide' ? html`aria-current="page"` : ''}>${icon('home')}Home</a>
+    <a href="/" ${active === 'home' ? html`aria-current="page"` : ''}>${icon('door')}My room</a>
+  </nav>`;
+}
+
 function topBar(back) {
   return html`<header class="j-bar">
     ${back
       ? html`<a class="back" href="${back.href}">${icon('left')}<span>${back.label}</span></a>`
-      : html`<a class="brand" href="/"><span class="brand-text">${eventName()}<small>Judging</small></span></a>`}
+      : html`<a class="brand" href="/home" aria-label="${eventName()} judging: Home"><span class="brand-text">${eventName()}<small>Judging</small></span></a>`}
     <div class="j-bar-right">
       ${syncBadge()}
       <button class="icon-btn" type="button" data-j="menu" aria-label="Your account and help">${icon('user')}</button>
@@ -362,7 +379,7 @@ function homeView() {
   const visible = me.assignments.filter((a) => a.round.status !== 'hidden');
   const later = me.assignments.filter((a) => a.round.status === 'hidden');
   if (!visible.length) {
-    return html`${topBar()}
+    return html`${topBar()}${navTabs('home')}
       <main id="main" class="j-main" tabindex="-1">
         ${offlineNote()}
         <p class="overline">Hi ${firstName(me.judge.name)}</p>
@@ -381,7 +398,7 @@ function homeView() {
   const title = a.room ? a.room.name : a.round.name;
   const meta = a.room ? [a.round.name, a.room.location].filter(Boolean).join(' · ') : a.round.kind === 'finals' ? 'Finals panel' : 'Scoring panel';
 
-  return html`${topBar()}
+  return html`${topBar()}${navTabs('home')}
     <main id="main" class="j-main" tabindex="-1">
       ${offlineNote()}
       ${visible.length > 1
