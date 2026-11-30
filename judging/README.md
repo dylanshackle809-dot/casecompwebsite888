@@ -46,6 +46,15 @@ Wrangler prints your site's address, such as `https://appertain-judging.yourname
 >
 > **Updating later.** After any change to the files, run `npx wrangler deploy` again. Scores and settings are kept.
 
+### Or: host it on Vercel
+
+The same code also runs on Vercel, using a free [Turso](https://turso.tech) database in place of Cloudflare D1. `vercel.json` and `api/index.js` handle this; nothing else changes.
+
+1. In Vercel, import the GitHub repo and set **Root Directory** to `judging`. Leave the framework as "Other" with no build command.
+2. In the project, open **Storage → Create Database → Turso** and connect it to the project. This adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for you.
+3. Under **Settings → Environment Variables**, add `SETUP_CODE` (any long random phrase).
+4. Redeploy, then open `/admin` on your site to create the first admin.
+
 ## 2. Set up the event (under an hour)
 
 Sign in at `/admin`. The **Live** page shows a checklist with a **Fix** button next to anything left to do.
