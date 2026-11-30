@@ -65,18 +65,24 @@ export function guideView({ name = '', event, rubric = null, assignments = [], a
   const where = assignments.filter((a) => a.round && a.round.kind !== 'deliverable' && a.round.kind !== 'spotlight');
   return html`
     <section class="g-hero">
-      <p class="overline">${[event.name, event.date && fmtDate(event.date), event.venue].filter(Boolean).join(' · ')}</p>
-      <h1>${name ? `Welcome, ${firstName(name)}` : 'Welcome, judges'}</h1>
-      <p class="g-lead">Thank you for judging. Everything you need for the day is on this page, and it takes about two minutes to read.</p>
-      ${where.length
-        ? html`<ul class="g-where">${where.map(
-            (a) => html`<li>${icon('door')}<span><b>${a.round.name}:</b> ${a.room ? `${a.room.name}${a.room.location ? ' · ' + a.room.location : ''}` : 'Finals panel'}</span></li>`
-          )}</ul>`
+      <div>
+        <p class="overline">${[event.name, event.date && fmtDate(event.date), event.venue].filter(Boolean).join(' · ')}</p>
+        <h1>${name ? `Welcome, ${firstName(name)}` : 'Welcome, judges'}</h1>
+        <p class="g-lead">Thank you for judging. Everything you need for the day is on this page, and it takes about two minutes to read.</p>
+      </div>
+      ${where.length || !admin
+        ? html`<div class="g-hero-side">
+            ${where.length
+              ? html`<p class="overline">Where you're judging</p><ul class="g-where">${where.map(
+                  (a) => html`<li>${icon('door')}<span><b>${a.round.name}:</b> ${a.room ? `${a.room.name}${a.room.location ? ' · ' + a.room.location : ''}` : 'Finals panel'}</span></li>`
+                )}</ul>`
+              : ''}
+            ${admin ? '' : html`<a class="btn btn-primary btn-lg btn-block" href="/">Go to my room${icon('arrowRight')}</a>`}
+          </div>`
         : ''}
-      ${admin ? '' : html`<a class="btn btn-primary btn-lg" href="/">Go to my room${icon('arrowRight')}</a>`}
     </section>
 
-    <section class="g-sec" aria-labelledby="g-how">
+    <section class="g-sec g-card" aria-labelledby="g-how">
       <h2 id="g-how">Scoring a team, step by step</h2>
       ${demo()}
     </section>
@@ -93,6 +99,7 @@ export function guideView({ name = '', event, rubric = null, assignments = [], a
       <p class="g-p mt-3"><b>Awards:</b> First Place, Top Deliverable, Top Spotlight (the sponsor video) and Best Speaker. Your scores and Best Speaker nominations decide the pitch awards; the exec team marks the deliverables and videos.</p>
     </section>
 
+    <div class="g-two g-two-wide-right">
     <section class="g-sec" aria-labelledby="g-case">
       <h2 id="g-case">This year's case</h2>
       ${s.caseTitle || s.caseSummary
@@ -109,7 +116,9 @@ export function guideView({ name = '', event, rubric = null, assignments = [], a
         <tbody>${criteria.map((c) => html`<tr><td class="t-name">${c.name}</td><td class="num">${c.weight}%</td><td>${c.hint || ''}</td></tr>`)}</tbody>
       </table></div>
     </section>
+    </div>
 
+    <div class="g-two">
     <section class="g-sec" aria-labelledby="g-tips">
       <h2 id="g-tips">Judging well</h2>
       <ul class="g-tips">
@@ -130,5 +139,6 @@ export function guideView({ name = '', event, rubric = null, assignments = [], a
         <dt>I closed the page</dt><dd>Open your link again. You'll go straight back to your room, and your drafts will still be there.</dd>
         <dt>I need a person</dt><dd>${s.helpText || 'Find an organizer at the registration desk.'}</dd>
       </dl>
-    </section>`;
+    </section>
+    </div>`;
 }
