@@ -1,5 +1,5 @@
 // Public winners summary. Empty until an admin publishes; names only, never scores.
-import { html, render, icon, brandMark, fmtDate, $ } from './lib/ui.js';
+import { html, render, icon, fmtDate, $ } from './lib/ui.js';
 import { api } from './lib/api.js';
 
 let root = null;
@@ -24,7 +24,7 @@ export async function mount(el) {
     render(
       root,
       html`<main id="main" class="w-page" tabindex="-1">
-        <span class="brand">${brandMark()}<span class="brand-text">Appertain Metro<small>Results</small></span></span>
+        <span class="brand"><span class="brand-text">Appertain Metro<small>Results</small></span></span>
         <h1 class="mt-6">Results aren't published yet</h1>
         <p class="sub mt-2">Winners are announced at the closing ceremony. Check back afterwards.</p>
       </main>`
@@ -37,7 +37,7 @@ export async function mount(el) {
     root,
     html`<main id="main" class="w-page" tabindex="-1">
       <div class="row-between">
-        <span class="brand">${brandMark()}<span class="brand-text">${s.event.name}<small>${[s.event.date && fmtDate(s.event.date), s.event.venue].filter(Boolean).join(' · ')}</small></span></span>
+        <span class="brand"><span class="brand-text">${s.event.name}<small>${[s.event.date && fmtDate(s.event.date), s.event.venue].filter(Boolean).join(' · ')}</small></span></span>
         <button type="button" class="btn btn-secondary" data-present>${icon('play')}Present</button>
       </div>
       <h1 class="mt-6">Winners</h1>

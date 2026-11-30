@@ -4,6 +4,10 @@ import { conflictSet, slotJudges, toMinutes, scoreTotal } from '../lib/scoring.j
 export const byOrd = (a, b) => (a.ord ?? 0) - (b.ord ?? 0) || a.id - b.id;
 export const KIND_LABEL = { prelim: 'Preliminary', finals: 'Finals', deliverable: 'Deliverable', spotlight: 'Spotlight' };
 export const STATUS_LABEL = { hidden: 'Not open', open: 'Open', closed: 'Closed' };
+/** Deliverable and Spotlight entries are marked once per team by the exec team (stored as judge 0). */
+export const isEntry = (round) => round?.kind === 'deliverable' || round?.kind === 'spotlight';
+export const EXEC = 0;
+export const scorerName = (ix, judgeId) => (judgeId === EXEC ? 'Exec team' : ix.judge.get(judgeId)?.name || '');
 
 export function indexState(st) {
   const map = (arr) => new Map(arr.map((x) => [x.id, x]));
@@ -36,6 +40,7 @@ export function indexState(st) {
   ix.asg = (judgeId, roundId) => (ix.asgByJudge.get(judgeId) || []).find((a) => a.roundId === roundId) || null;
   ix.total = (sc) => scoreTotal(ix.formOf(sc.roundId)?.criteria || [], sc.vals).total;
   ix.roundsOf = (kind) => ix.rounds.filter((r) => r.kind === kind);
+  ix.judgeRounds = ix.rounds.filter((r) => !isEntry(r)); // rounds judges score (not Deliverable/Spotlight)
   ix.usesRooms = (round) => round.kind === 'prelim' || (ix.slotsByRound.get(round.id) || []).some((s) => s.roomId != null);
   return ix;
 }
@@ -55,7 +60,8 @@ export function roundCells(st, ix, round, nm) {
   const grace = st.event.settings.graceMinutes;
   const out = [];
   for (const slot of sortedSlots(ix, round.id)) {
-    for (const j of slotJudges(slot, st.assignments, ix.cset)) {
+    const scorers = isEntry(round) ? [{ judgeId: EXEC, conflict: false }] : slotJudges(slot, st.assignments, ix.cset);
+    for (const j of scorers) {
       const score = ix.score.get(round.id + ':' + slot.teamId + ':' + j.judgeId) || null;
       const status = j.conflict ? 'recused' : score?.status === 'submitted' ? 'submitted' : score ? 'draft' : 'none';
       const start = toMinutes(slot.start);
@@ -79,7 +85,7 @@ export function progress(cells) {
 
 export function overdueCount(st, ix, nm) {
   let n = 0;
-  for (const r of ix.rounds) if (r.status === 'open') n += progress(roundCells(st, ix, r, nm)).overdue;
+  for (const r of ix.rounds) if (r.status === 'open' && !isEntry(r)) n += progress(roundCells(st, ix, r, nm)).overdue;
   return n;
 }
 
@@ -180,6 +186,7 @@ export function judgeLink(code) {
 
 export function assignmentText(st, ix, judgeId) {
   return ix.rounds
+    .filter((r) => !isEntry(r))
     .map((r) => {
       const a = ix.asg(judgeId, r.id);
       if (!a) return null;

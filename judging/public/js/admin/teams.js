@@ -1,7 +1,8 @@
 // Teams, the schedule (round x room x time) and Deliverable/Spotlight entry links.
 import { html, icon, on, openDialog, confirmDialog, fmtTime, $, $$, plural } from '../lib/ui.js';
 import { toMinutes } from '../lib/scoring.js';
-import { sortedSlots, KIND_LABEL } from './model.js';
+import { sortedSlots, KIND_LABEL, EXEC } from './model.js';
+import { markEntry } from './scoredrawer.js';
 import { openImport } from './importer.js';
 
 let search = '';
@@ -27,7 +28,7 @@ export function view(ctx) {
   const tabs = [
     ['teams', 'Teams', st.teams.length],
     ['schedule', 'Schedule', null],
-    ['entries', 'Entry links', null],
+    ['entries', 'Deliverables', null],
   ];
   const importKind = tab === 'teams' ? 'teams' : 'schedule';
   return html`<div class="page-head">
@@ -102,7 +103,7 @@ function teamDialog(ctx, team) {
 
 function scheduleTab(ctx) {
   const { st, ix, readOnly: ro } = ctx;
-  const round = pickRound(ctx, ['prelim', 'finals', 'deliverable', 'spotlight']);
+  const round = pickRound(ctx, ['prelim', 'finals']);
   if (!round) return html`<div class="card empty"><h3>No rounds</h3><p>Add rounds in Setup first.</p></div>`;
   const slots = sortedSlots(ix, round.id);
   const scheduled = new Set(slots.map((s) => s.teamId));
@@ -110,7 +111,7 @@ function scheduleTab(ctx) {
   const usesRooms = round.kind === 'prelim' || slots.some((s) => s.roomId != null);
 
   const toolbar = html`<div class="row-between" style="margin-bottom:12px">
-    ${roundSeg(ctx, ix.rounds, round)}
+    ${roundSeg(ctx, ix.judgeRounds, round)}
     ${ro
       ? ''
       : html`<div class="row">
@@ -232,9 +233,11 @@ function entriesTab(ctx) {
   const slots = sortedSlots(ix, round.id);
   const missing = st.teams.filter((t) => !slots.some((s) => s.teamId === t.id));
   const withLink = slots.filter((s) => s.link).length;
+  const markOf = (s) => ix.score.get(`${round.id}:${s.teamId}:${EXEC}`);
+  const marked = slots.filter((s) => markOf(s)?.status === 'submitted').length;
   return html`<div class="row-between" style="margin-bottom:12px">
       ${roundSeg(ctx, rounds, round)}
-      <span class="small muted">${withLink} of ${slots.length} have a link</span>
+      <span class="small muted">${marked} of ${slots.length} marked · ${withLink} have a link</span>
     </div>
     ${missing.length && !ro
       ? html`<div class="notice mt-0" style="margin-bottom:12px">${icon('info')}<span class="grow">${plural(missing.length, 'team')} ${missing.length === 1 ? "isn't" : "aren't"} in ${round.name} yet.</span>
@@ -242,14 +245,16 @@ function entriesTab(ctx) {
       : ''}
     ${slots.length
       ? html`<div class="table-wrap"><table class="table">
-          <thead><tr><th scope="col">Team</th><th scope="col" style="width:60%">Link to the ${round.kind === 'spotlight' ? 'video' : 'file'}</th><th scope="col"><span class="sr-only">Open</span></th></tr></thead>
+          <thead><tr><th scope="col">Team</th><th scope="col" style="width:45%">Link to the ${round.kind === 'spotlight' ? 'video' : 'file'}</th><th scope="col"><span class="sr-only">Open</span></th><th scope="col" class="num">Mark</th><th scope="col"><span class="sr-only">Mark it</span></th></tr></thead>
           <tbody>${slots.map((s) => {
             const t = ix.team.get(s.teamId);
             return html`<tr><td class="t-name">${t?.name}</td>
               <td><input class="input input-sm" type="url" value="${s.link}" placeholder="https://" data-link="${s.id}" aria-label="${t?.name} link" ${ro ? 'disabled' : ''}></td>
-              <td class="actions">${s.link ? html`<a class="btn btn-ghost btn-sm" href="${s.link}" target="_blank" rel="noopener noreferrer">Open ${icon('external', 'ic-sm')}</a>` : ''}</td></tr>`;
+              <td class="actions">${s.link ? html`<a class="btn btn-ghost btn-sm" href="${s.link}" target="_blank" rel="noopener noreferrer">Open ${icon('external', 'ic-sm')}</a>` : ''}</td>
+              <td class="num">${(() => { const m = markOf(s); return m ? (m.status === 'submitted' ? html`<span class="st st-ok">${icon('check')}${ix.total(m).toFixed(1)}</span>` : html`<span class="st st-warn">Unfinished</span>`) : html`<span class="muted">—</span>`; })()}</td>
+              <td class="actions">${ro ? '' : html`<button type="button" class="btn ${markOf(s) ? 'btn-ghost' : 'btn-secondary'} btn-sm" data-mark="${round.id}:${s.teamId}" aria-label="Mark ${t?.name}">${markOf(s) ? 'Edit' : 'Mark'}</button>`}</td></tr>`;
           })}</tbody></table></div>
-          <p class="help mt-2">Paste the link from the team platform. It saves when you leave the box. Judges on the ${round.name} panel see it on their scoresheet.</p>`
+          <p class="help mt-2">Paste each link from the team platform (it saves when you leave the box), then mark the entry. The exec team marks these; judges never see them. The highest mark wins Top ${round.name}.</p>`
       : html`<div class="card empty"><h3>No entries yet</h3><p>Add all teams, then paste each team's link. Or import a schedule CSV with a Link column.</p></div>`}`;
 }
 
@@ -275,6 +280,10 @@ export function bind(main, getCtx, signal) {
   on(main, 'click', '[data-edit-team]', (e, b) => {
     const ctx = getCtx();
     teamDialog(ctx, ctx.ix.team.get(Number(b.dataset.editTeam)));
+  }, signal);
+  on(main, 'click', '[data-mark]', (e, b) => {
+    const [roundId, teamId] = b.dataset.mark.split(':').map(Number);
+    markEntry(getCtx(), { roundId, teamId });
   }, signal);
   on(main, 'click', '[data-pick-round]', (e, b) => getCtx().setQuery({ round: b.dataset.pickRound }), signal);
   on(main, 'click', '[data-slot]', (e, b) => {

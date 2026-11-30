@@ -1,7 +1,11 @@
 // Database schema and helpers (Cloudflare D1 / SQLite).
 // The schema creates itself on the first request, so there is no migration step to run.
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
+
+// Deliverable and Spotlight entries are marked by the exec team, once per team. Those scores use
+// judge_id 0 and record which admin scored them in scored_by.
+export const ENTRY_KINDS = ['deliverable', 'spotlight'];
 
 // Changes to the schema after the first release. Each runs once, in order, on existing databases.
 const MIGRATIONS = {
@@ -12,6 +16,10 @@ const MIGRATIONS = {
     `CREATE INDEX IF NOT EXISTS idx_scores_rev ON scores (event_id, rev)`,
     `CREATE INDEX IF NOT EXISTS idx_scores_judge ON scores (judge_id)`,
     `CREATE INDEX IF NOT EXISTS idx_assign_round ON assignments (round_id)`,
+  ],
+  3: [
+    `ALTER TABLE scores ADD COLUMN scored_by TEXT NOT NULL DEFAULT ''`,
+    `DELETE FROM assignments WHERE round_id IN (SELECT id FROM rounds WHERE kind IN ('deliverable', 'spotlight'))`,
   ],
 };
 

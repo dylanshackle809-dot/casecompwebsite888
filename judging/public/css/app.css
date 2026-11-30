@@ -129,6 +129,9 @@ select.input-sm { padding-right: 28px; background-position: right 6px center; }
 @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 fieldset.plain { border: 0; margin: 0; padding: 0; min-width: 0; }
 
+.pw { position: relative; }
+.pw .input { padding-right: 48px; }
+.pw .icon-btn { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); }
 .search { position: relative; }
 .search .ic { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
 .search .input { padding-left: 34px; }

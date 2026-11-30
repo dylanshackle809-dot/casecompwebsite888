@@ -199,6 +199,12 @@ function finalsTab(ctx, res) {
     ${groupTable(ctx, 'finals', res.finals, { places: true })}`;
 }
 
+function entryProgress(ctx, round) {
+  const slots = ctx.ix.slotsByRound.get(round.id) || [];
+  const done = slots.filter((s) => ctx.ix.score.get(`${round.id}:${s.teamId}:0`)?.status === 'submitted').length;
+  return `${done} of ${slots.length} entries`;
+}
+
 function awardsTab(ctx, res) {
   const sections = ['deliverable', 'spotlight']
     .map((k) => ({ k, g: res[k], round: ctx.ix.roundsOf(k)[0] }))
@@ -206,8 +212,8 @@ function awardsTab(ctx, res) {
   if (!sections.length) return html`<div class="card empty"><h3>No Deliverable or Spotlight rounds</h3><p>Add them in Setup.</p></div>`;
   return html`<div class="stack-lg">${sections.map(
     ({ k, g, round }) => html`<section aria-labelledby="aw-${k}">
-      <div class="section-head"><h2 id="aw-${k}">${k === 'deliverable' ? 'Top Deliverable' : 'Top Spotlight'}</h2><span class="small muted">From ${round.name} scores</span></div>
-      ${roundStatusBar(ctx, round)}
+      <div class="section-head"><h2 id="aw-${k}">${k === 'deliverable' ? 'Top Deliverable' : 'Top Spotlight'}</h2>
+        <span class="row small"><span class="muted">${entryProgress(ctx, round)}, marked by the exec team</span><a class="btn btn-secondary btn-sm" href="/admin/teams?tab=entries&round=${round.id}">Mark entries</a></span></div>
       ${groupTable(ctx, k, g)}
     </section>`
   )}</div>`;

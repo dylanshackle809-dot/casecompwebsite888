@@ -3,7 +3,6 @@ import {
   html,
   render,
   icon,
-  brandMark,
   $,
   $$,
   on,
@@ -154,7 +153,7 @@ function topBar(back) {
   return html`<header class="j-bar">
     ${back
       ? html`<a class="back" href="${back.href}">${icon('left')}<span>${back.label}</span></a>`
-      : html`<a class="brand" href="/">${brandMark()}<span class="brand-text">${eventName()}<small>Judging</small></span></a>`}
+      : html`<a class="brand" href="/"><span class="brand-text">${eventName()}<small>Judging</small></span></a>`}
     <div class="j-bar-right">
       ${syncBadge()}
       <button class="icon-btn" type="button" data-j="menu" aria-label="Your account and help">${icon('user')}</button>
@@ -199,7 +198,7 @@ function showLogin(message = '', code = '') {
     root,
     html`<main id="main" class="login" tabindex="-1">
       <div class="login-card">
-        <span class="brand">${brandMark()}<span class="brand-text"><span id="login-event">${eventName()}</span><small>Judging</small></span></span>
+        <span class="brand"><span class="brand-text"><span id="login-event">${eventName()}</span><small>Judging</small></span></span>
         <h1>Sign in to judge</h1>
         <p class="lead">Enter the code from your judge card or invite email.</p>
         ${message ? html`<div class="notice notice-accent" style="margin-bottom:16px">${icon('info')}<span>${message}</span></div>` : ''}
