@@ -21,11 +21,11 @@
   /* Warm neutrals */
   --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-2: #F4EFEA;       /* hover, raised */
-  --surface-3: #E9E2DB;       /* tracks, pressed */
-  --line: #E5DED7;            /* dividers */
-  --line-2: #D3C8BE;          /* button outlines */
-  --line-strong: #8F7E71;     /* form field borders: 3.6:1 on white */
+  --surface-2: #F4F4F5;       /* hover, raised */
+  --surface-3: #E7E7EA;       /* tracks, pressed */
+  --line: #E4E4E7;            /* dividers */
+  --line-2: #D4D4D8;          /* button outlines */
+  --line-strong: #85858F;     /* form field borders: 3.6:1 on white */
   --text: #1C1410;
   --text-2: #4D4038;
   --text-3: #6B5D52;
