@@ -1,6 +1,6 @@
 // Appertain Metro judging site: API Worker.
 // Serves /api/*; every other path is a static file from ./public (index.html for app routes).
-import { ensureSchema, all, first, run, nowIso, parseJson, activeEvent, eventOut, createEvent, DEFAULT_SETTINGS } from './db.js';
+import { ensureSchema, all, first, run, nowIso, parseJson, activeEvent, eventOut, createEvent, DEFAULT_SETTINGS, ENTRY_KINDS } from './db.js';
 import {
   newToken,
   sha256,
@@ -257,6 +257,7 @@ const mapScore = (s) => ({
   createdAt: s.created_at,
   updatedAt: s.updated_at,
   submittedAt: s.submitted_at,
+  scoredBy: s.scored_by || '',
 });
 
 async function loadEventData(db, eventId) {
@@ -367,6 +368,7 @@ route('GET', '/api/judge/me', 'judge', async (ctx) => {
 
   const assignments = [];
   for (const round of d.rounds) {
+    if (ENTRY_KINDS.includes(round.kind)) continue; // marked by the exec team, not judges
     const a = mine.find((x) => x.roundId === round.id);
     if (!a) continue;
     const room = a.roomId != null ? roomById.get(a.roomId) : null;
@@ -476,6 +478,7 @@ route('PUT', '/api/judge/score', 'judge', async (ctx) => {
   const teamId = int(body.teamId);
   const round = await first(db, `SELECT * FROM rounds WHERE id = ? AND event_id = ?`, roundId, event.id);
   if (!round) fail(404, 'Round not found.');
+  if (ENTRY_KINDS.includes(round.kind)) fail(403, 'Deliverables are marked by the exec team.');
   const a = await first(db, `SELECT * FROM assignments WHERE judge_id = ? AND round_id = ?`, judge.id, roundId);
   if (!a) fail(403, "You're not assigned to this round.");
   const slot = await first(db, `SELECT * FROM slots WHERE round_id = ? AND team_id = ?`, roundId, teamId);
@@ -1132,6 +1135,7 @@ route('POST', '/api/admin/assignments', 'admin', async (ctx) => {
   const b = ctx.body;
   const judge = await own(ctx, 'judges', int(b.judgeId));
   const round = await own(ctx, 'rounds', int(b.roundId));
+  if (ENTRY_KINDS.includes(round.kind)) fail(400, 'Deliverable and Spotlight are marked by the exec team, not judges.');
   if (!b.assign) {
     await ctx.db.batch([ctx.db.prepare(`DELETE FROM assignments WHERE judge_id = ? AND round_id = ?`).bind(judge.id, round.id), bumpStmt(ctx)]);
     return json({ ok: true });
@@ -1323,7 +1327,7 @@ function planJudges(rows, d) {
   const roundCols = [];
   for (const h of headers) {
     const n = norm(h).replace(/ (room|panel|assignment)$/, '');
-    const r = d.rounds.find((x) => {
+    const r = d.rounds.filter((x) => !ENTRY_KINDS.includes(x.kind)).find((x) => {
       const rn = norm(x.name);
       const digit = rn.match(/(\d+)/);
       return n === rn || n === rn.replace(/ /g, '') || (digit && x.kind === 'prelim' && (n === 'r' + digit[1] || n === 'r ' + digit[1]));
@@ -1555,8 +1559,8 @@ async function checkSpeaker(ctx, form, teamId, speaker) {
 
 const scoreLabel = async (ctx, sc, round) => {
   const t = await first(ctx.db, `SELECT name FROM teams WHERE id = ?`, sc.team_id);
-  const j = await first(ctx.db, `SELECT name FROM judges WHERE id = ?`, sc.judge_id);
-  return `${t?.name || '?'} · ${j?.name || '?'} · ${round.name}`;
+  const j = sc.judge_id ? await first(ctx.db, `SELECT name FROM judges WHERE id = ?`, sc.judge_id) : null;
+  return `${t?.name || '?'} · ${j?.name || 'Exec team'} · ${round.name}`;
 };
 
 route('POST', '/api/admin/scores', 'admin', async (ctx) => {
@@ -1606,6 +1610,38 @@ route('POST', '/api/admin/scores', 'admin', async (ctx) => {
       status: submit ? 'submitted' : 'draft',
     }),
   ]);
+  return json({ ok: true, id: r.id });
+});
+
+/** The exec team marks a Deliverable or Spotlight entry: one score per team, saved as submitted once complete. */
+route('PUT', '/api/admin/entry-score', 'admin', async (ctx) => {
+  writable(ctx);
+  const b = ctx.body;
+  const { round, criteria } = await scoreContext(ctx, int(b.roundId));
+  if (!ENTRY_KINDS.includes(round.kind)) fail(400, 'Only Deliverable and Spotlight entries are marked here.');
+  const team = await own(ctx, 'teams', int(b.teamId));
+  const slot = await first(ctx.db, `SELECT id FROM slots WHERE round_id = ? AND team_id = ?`, round.id, team.id);
+  if (!slot) fail(400, `${team.name} isn't in ${round.name}. Add it on Teams → Deliverables.`);
+  const { vals, errors } = cleanVals(criteria, b.vals);
+  if (errors.length) fail(400, errors[0]);
+  const complete = scoreTotal(criteria, vals).complete;
+  const before = await first(ctx.db, `SELECT * FROM scores WHERE round_id = ? AND team_id = ? AND judge_id = 0`, round.id, team.id);
+  const now = nowIso();
+  const comment = str(b.comment, 3000);
+  const note = str(b.note, 3000);
+  await scoreBumpStmt(ctx).run();
+  const r = await first(
+    ctx.db,
+    `INSERT INTO scores (event_id, round_id, team_id, judge_id, vals, comment, note, speaker, status, client_at, created_at, updated_at, submitted_at, rev, scored_by)
+     VALUES (?, ?, ?, 0, ?, ?, ?, '', ?, ?, ?, ?, ?, ${REV}, ?)
+     ON CONFLICT (round_id, team_id, judge_id) DO UPDATE SET vals = excluded.vals, comment = excluded.comment, note = excluded.note,
+       status = excluded.status, updated_at = excluded.updated_at, submitted_at = COALESCE(scores.submitted_at, excluded.submitted_at),
+       rev = excluded.rev, scored_by = excluded.scored_by
+     RETURNING id`,
+    ctx.event.id, round.id, team.id, JSON.stringify(vals), comment, note, complete ? 'submitted' : 'draft', Date.now(), now, now, complete ? now : null, ctx.event.id, ctx.admin.name
+  );
+  await auditStmt(ctx, before ? 'score.edit' : 'score.create', 'score', r.id, `${team.name} · Exec team · ${round.name}`,
+    before ? { vals: parseJson(before.vals, {}), comment: before.comment, note: before.note } : null, { vals, comment, note }).run();
   return json({ ok: true, id: r.id });
 });
 

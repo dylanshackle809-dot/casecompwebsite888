@@ -16,7 +16,7 @@ const KINDS = {
   },
   judges: {
     title: 'Import judges',
-    what: 'One row per judge. Add a column per round with the room (or "yes" for a panel). List conflicts as team names separated by semicolons.',
+    what: 'One row per judge. Add a column per round with the room (or "yes" for the Finals panel). List conflicts as team names separated by semicolons.',
     columns: 'Name, Email, Organization, Role, then one column per round, Conflicts',
   },
 };
@@ -39,7 +39,7 @@ function template(kind, ctx) {
     if (del) rows.push([del.name, '', '', 'Burnaby', 'https://example.org/burnaby-deliverable.pdf']);
     return toCSV(rows);
   }
-  const rounds = ix.rounds;
+  const rounds = ix.judgeRounds;
   return toCSV([
     ['Name', 'Email', 'Organization', 'Role', ...rounds.map((r) => r.name), 'Conflicts'],
     ['Judge Name', 'judge@example.com', 'Example Org', 'Judge', ...rounds.map((r) => (r.kind === 'prelim' ? 'Room A' : '')), ''],

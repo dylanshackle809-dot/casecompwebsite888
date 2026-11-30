@@ -1,12 +1,13 @@
 // Live: who has scored what, per room, with overdue alerts. Refreshes every few seconds.
 import { html, icon, on, fmtTime, shortName, confirmDialog } from '../lib/ui.js';
-import { roundCells, progress, setupChecks, sortedSlots, STATUS_LABEL } from './model.js';
+import { roundCells, progress, setupChecks, sortedSlots, STATUS_LABEL, isEntry } from './model.js';
 import { openScore } from './scoredrawer.js';
 
 function pickRound(ctx) {
   const { ix, q } = ctx;
   const id = Number(q.get('round'));
-  return ix.round.get(id) || ix.rounds.find((r) => r.status === 'open') || ix.roundsOf('prelim')[0] || ix.rounds[0] || null;
+  const r = ix.round.get(id);
+  return (r && !isEntry(r) ? r : null) || ix.judgeRounds.find((x) => x.status === 'open') || ix.roundsOf('prelim')[0] || ix.judgeRounds[0] || null;
 }
 
 function cellButton(c, ix) {
@@ -83,8 +84,8 @@ export function view(ctx) {
 
   const header = html`<div class="page-head">
     <div><h1>Live</h1><p class="sub"><span data-fresh class="st st-muted">Live</span></p></div>
-    ${ix.rounds.length
-      ? html`<div class="seg" role="group" aria-label="Round">${ix.rounds.map(
+    ${ix.judgeRounds.length
+      ? html`<div class="seg" role="group" aria-label="Round">${ix.judgeRounds.map(
           (r) => html`<button type="button" data-live-round="${r.id}" aria-pressed="${r.id === round?.id}" data-fk="lr-${r.id}">${r.status === 'open' ? html`<span class="dot" style="color:var(--success)" aria-hidden="true"></span>` : ''}${r.name}<span class="sr-only"> (${STATUS_LABEL[r.status]})</span></button>`
         )}</div>`
       : ''}

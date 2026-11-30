@@ -167,8 +167,6 @@ export async function loadSample(db, eventId, { withScores = false } = {}) {
       asg.push({ code: j.code, round: r2.id, room: roomNames[(room + 1) % 5] });
     } else {
       if (finals) asg.push({ code: j.code, round: finals.id, room: null });
-      if (deliverable && i <= 17) asg.push({ code: j.code, round: deliverable.id, room: null });
-      if (spotlight && i >= 17) asg.push({ code: j.code, round: spotlight.id, room: null });
     }
   });
   // The extended finals panel also includes the first head judge.
@@ -217,7 +215,9 @@ async function fillScores(db, eventId, { rounds, forms, rand, pick }) {
     if (!form) continue;
     for (const slot of slots.filter((s) => s.round_id === round.id)) {
       const team = teams.find((t) => t.id === slot.team_id);
-      for (const a of asg.filter((x) => x.round_id === round.id && (x.room_id == null || x.room_id === slot.room_id))) {
+      const entry = round.kind === 'deliverable' || round.kind === 'spotlight';
+      const scorers = entry ? [{ judge_id: 0 }] : asg.filter((x) => x.round_id === round.id && (x.room_id == null || x.room_id === slot.room_id));
+      for (const a of scorers) {
         if (conf.has(a.judge_id + ':' + slot.team_id)) continue;
         if (!bias.has(a.judge_id)) bias.set(a.judge_id, (rand() - 0.5) * 2.4);
         const vals = {};
@@ -230,6 +230,7 @@ async function fillScores(db, eventId, { rounds, forms, rand, pick }) {
           round: round.id,
           team: slot.team_id,
           judge: a.judge_id,
+          by: entry ? 'Exec team (sample)' : '',
           vals: JSON.stringify(vals),
           comment: rand() < 0.8 ? pick(COMMENTS) : '',
           note: rand() < 0.15 ? 'Felt rushed at the end; nerves rather than content.' : '',
@@ -241,10 +242,10 @@ async function fillScores(db, eventId, { rounds, forms, rand, pick }) {
   if (!rows.length) return;
   await db
     .prepare(
-      `INSERT OR IGNORE INTO scores (event_id, round_id, team_id, judge_id, vals, comment, note, speaker, status, client_at, created_at, updated_at, submitted_at)
+      `INSERT OR IGNORE INTO scores (event_id, round_id, team_id, judge_id, vals, comment, note, speaker, status, client_at, created_at, updated_at, submitted_at, scored_by)
        SELECT ?1, json_extract(value, '$.round'), json_extract(value, '$.team'), json_extract(value, '$.judge'),
          json_extract(value, '$.vals'), json_extract(value, '$.comment'), json_extract(value, '$.note'), json_extract(value, '$.speaker'),
-         'submitted', 0, ?2, ?2, ?2
+         'submitted', 0, ?2, ?2, ?2, json_extract(value, '$.by')
        FROM json_each(?3)`
     )
     .bind(eventId, now, JSON.stringify(rows))

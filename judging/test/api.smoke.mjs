@@ -241,6 +241,23 @@ await check('a judge refresh only carries their own slice of the event', async (
   assert.ok(rounds.every((id) => st.assignments.some((a) => a.judgeId === marcus.id && a.roundId === id)));
 });
 
+await check('Deliverable and Spotlight: exec team marks once per team; judges cannot', async () => {
+  const del = st.rounds.find((x) => x.kind === 'deliverable');
+  const t = st.teams[0];
+  assert.ok(!st.assignments.some((a) => a.roundId === del.id), 'no judge panels for entries');
+  let r2 = await jp('/judge/score', { method: 'PUT', body: { roundId: del.id, teamId: t.id, vals: { insight: 5 } } });
+  assert.equal(r2.status, 403);
+  r2 = await admin('/admin/entry-score', { method: 'PUT', body: { roundId: del.id, teamId: t.id, vals: { insight: 8, numbers: 7, clarity: 9 }, comment: 'Clear paper' } });
+  assert.equal(r2.status, 200);
+  r2 = await admin('/admin/entry-score', { method: 'PUT', body: { roundId: del.id, teamId: t.id, vals: { insight: 9, numbers: 7, clarity: 9 } } });
+  const mine = (await admin('/admin/state')).data.scores.filter((s) => s.roundId === del.id && s.teamId === t.id);
+  assert.equal(mine.length, 1, 'one score per team');
+  assert.equal(mine[0].vals.insight, 9);
+  assert.equal(mine[0].status, 'submitted');
+  assert.equal(mine[0].scoredBy, 'Test Admin');
+  assert.equal((await admin('/admin/assignments', { method: 'POST', body: { judgeId: priya.id, roundId: del.id, assign: true } })).status, 400);
+});
+
 await check('nothing is public until published', async () => {
   let w = (await anon('/winners')).data;
   assert.equal(w.published, false);

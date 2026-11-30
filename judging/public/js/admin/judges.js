@@ -44,7 +44,7 @@ export function view(ctx) {
     <div class="table-wrap"><table class="table">
       <thead><tr>
         <th scope="col">Judge</th>
-        ${ix.rounds.map((r) => html`<th scope="col">${r.name}</th>`)}
+        ${ix.judgeRounds.map((r) => html`<th scope="col">${r.name}</th>`)}
         <th scope="col">Conflicts</th>
         <th scope="col">Access</th>
         <th scope="col"><span class="sr-only">Actions</span></th>
@@ -55,7 +55,7 @@ export function view(ctx) {
         return html`<tr data-q="${hay}" ${q && !hay.includes(q) ? 'hidden' : ''}>
           <td><span class="t-name">${j.name}</span>${j.role === 'head' ? html` <span class="tag tag-accent">Head</span>` : ''}
             <span class="t-sub" style="display:block">${j.org || j.email || ''}</span></td>
-          ${ix.rounds.map((r) => {
+          ${ix.judgeRounds.map((r) => {
             const a = ix.asg(j.id, r.id);
             const label = `${j.name}, ${r.name}`;
             if (r.kind === 'prelim') {

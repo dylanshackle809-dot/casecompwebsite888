@@ -4,7 +4,7 @@ import { api } from '../lib/api.js';
 import { toCSV } from '../lib/csv.js';
 import { normalizeTotals, round2 } from '../lib/scoring.js';
 import { results } from './results.js';
-import { judgeLink } from './model.js';
+import { judgeLink, scorerName, EXEC } from './model.js';
 import { describeChange, ACTION_LABEL } from './scoredrawer.js';
 
 const ITEMS = [
@@ -67,8 +67,8 @@ function rawCsv(ctx) {
       slot?.start ? fmtTime(slot.start) : '',
       ix.team.get(s.teamId)?.name,
       ix.team.get(s.teamId)?.school,
-      ix.judge.get(s.judgeId)?.name,
-      ix.judge.get(s.judgeId)?.org,
+      scorerName(ix, s.judgeId),
+      s.judgeId === EXEC ? s.scoredBy : ix.judge.get(s.judgeId)?.org,
       s.status === 'submitted' ? 'Submitted' : 'Draft',
       ...crit.map((n) => byName[n] ?? ''),
       round2(ix.total(s)),
@@ -121,7 +121,7 @@ function commentsCsv(ctx) {
   const rows = [['Team', 'Round', 'Judge', 'Comment to team']];
   const list = st.scores.filter((s) => s.status === 'submitted' && s.comment.trim());
   list.sort((a, b) => String(ix.team.get(a.teamId)?.name).localeCompare(String(ix.team.get(b.teamId)?.name)) || (ix.round.get(a.roundId)?.ord ?? 0) - (ix.round.get(b.roundId)?.ord ?? 0));
-  for (const s of list) rows.push([ix.team.get(s.teamId)?.name, ix.round.get(s.roundId)?.name, ix.judge.get(s.judgeId)?.name, s.comment]);
+  for (const s of list) rows.push([ix.team.get(s.teamId)?.name, ix.round.get(s.roundId)?.name, scorerName(ix, s.judgeId), s.comment]);
   download(`${prefix(st)}-comments-to-teams.csv`, toCSV(rows));
 }
 
@@ -139,7 +139,7 @@ function speakersCsv(ctx) {
 
 function judgesCsv(ctx) {
   const { st, ix } = ctx;
-  const rows = [['Name', 'Email', 'Organization', 'Role', 'Access code', 'Link', ...ix.rounds.map((r) => r.name), 'Conflicts']];
+  const rows = [['Name', 'Email', 'Organization', 'Role', 'Access code', 'Link', ...ix.judgeRounds.map((r) => r.name), 'Conflicts']];
   for (const j of st.judges) {
     rows.push([
       j.name,
@@ -148,7 +148,7 @@ function judgesCsv(ctx) {
       j.role === 'head' ? 'Head judge' : 'Judge',
       formatCode(j.code),
       judgeLink(j.code),
-      ...ix.rounds.map((r) => {
+      ...ix.judgeRounds.map((r) => {
         const a = ix.asg(j.id, r.id);
         return a ? (a.roomId != null ? ix.room.get(a.roomId)?.name : 'Panel') : '';
       }),

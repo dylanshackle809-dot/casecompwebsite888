@@ -1,7 +1,7 @@
 // Scores: every score in one filterable table, plus the change log.
 import { html, icon, on, fmtTime, fmtDateTime, shortName, plural, $$ } from '../lib/ui.js';
 import { api } from '../lib/api.js';
-import { roundCells } from './model.js';
+import { roundCells, EXEC } from './model.js';
 import { openScore, describeChange, ACTION_LABEL } from './scoredrawer.js';
 
 let search = '';
@@ -70,7 +70,7 @@ function scoresTab(ctx) {
           </tr></thead>
           <tbody>${list.map((x) => {
             const t = ix.team.get(x.slot.teamId);
-            const j = ix.judge.get(x.judgeId);
+            const j = { name: x.judgeId === EXEC ? `Exec team${x.score?.scoredBy ? ' · ' + x.score.scoredBy : ''}` : ix.judge.get(x.judgeId)?.name };
             const hay = `${t?.name} ${j?.name}`.toLowerCase();
             const key = `${x.slot.roundId}:${x.slot.teamId}:${x.judgeId}`;
             return html`<tr class="clickable" data-open="${key}" ${sq && !hay.includes(sq) ? 'hidden' : ''} data-q="${hay}">

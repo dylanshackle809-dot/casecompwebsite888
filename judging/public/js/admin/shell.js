@@ -1,5 +1,5 @@
 // Admin app shell: sign-in, first-run setup, navigation, live data and page routing.
-import { html, render, icon, brandMark, $, on, toast, focusHeading, fmtDate, fmtAgo, nowMinutes, confirmDialog } from '../lib/ui.js';
+import { html, render, icon, passwordField, $, on, toast, focusHeading, fmtDate, fmtAgo, nowMinutes, confirmDialog } from '../lib/ui.js';
 import { api } from '../lib/api.js';
 import { indexState, overdueCount } from './model.js';
 
@@ -252,7 +252,7 @@ function ensureShell() {
     html`<div class="a-app">
       <div class="a-scrim" data-a="close-nav"></div>
       <aside class="a-side" id="a-side" aria-label="Admin">
-        <a class="brand" href="/admin">${brandMark()}<span class="brand-text">Appertain Metro<small>Judging admin</small></span></a>
+        <a class="brand" href="/admin"><span class="brand-text">Appertain Metro<small>Judging admin</small></span></a>
         <div class="a-event" id="a-event"></div>
         <nav class="a-nav" id="a-nav" aria-label="Sections"></nav>
         <div class="a-me" id="a-me"></div>
@@ -373,7 +373,7 @@ function authCard(inner) {
   render(
     root,
     html`<main id="main" class="login" tabindex="-1"><div class="login-card">
-      <span class="brand">${brandMark()}<span class="brand-text">Appertain Metro<small>Judging admin</small></span></span>
+      <span class="brand"><span class="brand-text">Appertain Metro<small>Judging admin</small></span></span>
       ${inner}
     </div></main>`
   );
@@ -386,7 +386,7 @@ function loginScreen(message = '') {
     ${message ? html`<div class="notice notice-accent" style="margin-bottom:16px">${icon('info')}<span>${message}</span></div>` : ''}
     <form id="admin-login" novalidate>
       <div class="field"><label class="label" for="a-email">Email</label><input class="input" id="a-email" name="email" type="email" autocomplete="username" required></div>
-      <div class="field"><label class="label" for="a-pass">Password</label><input class="input" id="a-pass" name="password" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label class="label" for="a-pass">Password</label>${passwordField({ id: "a-pass", name: "password", attrs: "required" })}</div>
       <p class="field-error" id="a-err" role="alert"></p>
       <button class="btn btn-primary btn-lg btn-block mt-2" type="submit">Sign in</button>
     </form>`);
@@ -420,7 +420,7 @@ function setupScreen(s) {
         <p class="help">The SETUP_CODE you chose when deploying.</p></div>
       <div class="field"><label class="label" for="s-name">Your name</label><input class="input" id="s-name" name="name" autocomplete="name" required></div>
       <div class="field"><label class="label" for="s-email">Email</label><input class="input" id="s-email" name="email" type="email" autocomplete="username" required></div>
-      <div class="field"><label class="label" for="s-pass">Password</label><input class="input" id="s-pass" name="password" type="password" autocomplete="new-password" minlength="10" required>
+      <div class="field"><label class="label" for="s-pass">Password</label>${passwordField({ id: "s-pass", name: "password", autocomplete: "new-password", attrs: "minlength=10 required" })}
         <p class="help">At least 10 characters.</p></div>
       <p class="field-error" id="s-err" role="alert"></p>
       <button class="btn btn-primary btn-lg btn-block mt-2" type="submit">Create admin account</button>

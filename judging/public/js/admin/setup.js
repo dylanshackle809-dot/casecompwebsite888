@@ -1,7 +1,7 @@
 // Setup: event details, rounds, rooms, scoring forms, rules, admins, archive and practice data.
-import { html, raw, icon, on, openDialog, confirmDialog, fmtDate, toHtml, $ } from '../lib/ui.js';
+import { html, raw, icon, passwordField, on, openDialog, confirmDialog, fmtDate, toHtml, $ } from '../lib/ui.js';
 import { weightSum } from '../lib/scoring.js';
-import { KIND_LABEL, STATUS_LABEL } from './model.js';
+import { KIND_LABEL, STATUS_LABEL, isEntry } from './model.js';
 
 const notSet = html`<span class="muted">Not set</span>`;
 
@@ -42,9 +42,11 @@ export function view(ctx) {
           <td>${KIND_LABEL[r.kind]}</td>
           <td>${ix.form.get(r.formId)?.name || html`<span class="st st-bad">None</span>`}</td>
           <td class="num">${r.kind === 'prelim' ? weightText(r, ix) : html`<span class="muted">—</span>`}</td>
-          <td><div class="seg" role="group" aria-label="${r.name}: who can score">${['hidden', 'open', 'closed'].map(
-            (v) => html`<button type="button" data-round-status="${r.id}:${v}" aria-pressed="${r.status === v}" ${ro ? 'disabled' : ''} data-fk="rs-${r.id}-${v}">${STATUS_LABEL[v]}</button>`
-          )}</div></td>
+          <td>${isEntry(r)
+            ? html`<span class="small muted">Marked by the exec team on <a href="/admin/teams?tab=entries">Teams → Deliverables</a></span>`
+            : html`<div class="seg" role="group" aria-label="${r.name}: who can score">${['hidden', 'open', 'closed'].map(
+                (v) => html`<button type="button" data-round-status="${r.id}:${v}" aria-pressed="${r.status === v}" ${ro ? 'disabled' : ''} data-fk="rs-${r.id}-${v}">${STATUS_LABEL[v]}</button>`
+              )}</div>`}</td>
           <td class="actions">${ro ? '' : html`<button type="button" class="btn btn-ghost btn-sm" data-edit-round="${r.id}">Edit</button>`}</td>
         </tr>`
       )}</tbody>
@@ -316,8 +318,8 @@ function addAdmin(ctx) {
 function changePassword(ctx) {
   return openDialog({
     title: 'Change your password',
-    body: html`<div class="field"><label class="label" for="pw-cur">Current password</label><input class="input" id="pw-cur" name="current" type="password" required autocomplete="current-password"></div>
-      <div class="field"><label class="label" for="pw-new">New password</label><input class="input" id="pw-new" name="next" type="password" minlength="10" required autocomplete="new-password"><p class="help">At least 10 characters.</p></div>`,
+    body: html`<div class="field"><label class="label" for="pw-cur">Current password</label>${passwordField({ id: "pw-cur", name: "current", attrs: "required" })}</div>
+      <div class="field"><label class="label" for="pw-new">New password</label>${passwordField({ id: "pw-new", name: "next", autocomplete: "new-password", attrs: "minlength=10 required" })}<p class="help">At least 10 characters.</p></div>`,
     actions: [{ label: 'Cancel', value: 'cancel' }, { label: 'Change password', value: 'save', kind: 'btn-primary' }],
     onAction: (v, d) => ctx.call('/admin/password', d, { ok: 'Password changed' }),
   });

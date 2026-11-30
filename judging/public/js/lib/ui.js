@@ -115,6 +115,7 @@ const P = {
   star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.6 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/>',
   play: '<path d="M7 4v16l13-8z"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   door: '<path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M14 12h.01"/>',
@@ -127,7 +128,26 @@ export const icon = (name, cls = '') =>
     `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[name] || ''}</svg>`
   );
 
-export const brandMark = () => raw('<span class="brand-mark" aria-hidden="true">AM</span>');
+/** A password input with a show/hide button. */
+export function passwordField({ id, name, autocomplete = 'current-password', attrs = '' }) {
+  return html`<div class="pw">
+    <input class="input" id="${id}" name="${name}" type="password" autocomplete="${autocomplete}" ${raw(attrs)}>
+    <button type="button" class="icon-btn" data-pw-toggle="${id}" aria-label="Show password" aria-pressed="false">${icon('eye')}</button>
+  </div>`;
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-pw-toggle]');
+  if (!b) return;
+  const input = document.getElementById(b.dataset.pwToggle);
+  if (!input) return;
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  b.setAttribute('aria-pressed', String(show));
+  b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  b.innerHTML = icon(show ? 'eyeOff' : 'eye').toString();
+  input.focus();
+});
 
 // ---------- Toasts ----------
 export function toast(message, kind = '') {

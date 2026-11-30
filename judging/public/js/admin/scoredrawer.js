@@ -2,6 +2,7 @@
 import { html, icon, openDialog, confirmDialog, fmtTime, fmtDateTime, toast } from '../lib/ui.js';
 import { api } from '../lib/api.js';
 import { scoreTotal } from '../lib/scoring.js';
+import { isEntry, EXEC } from './model.js';
 
 const STATUS = {
   none: html`<span class="st st-muted">Not started</span>`,
@@ -77,6 +78,7 @@ export async function openScore(ctx, { roundId, teamId, judgeId }) {
   const round = ix.round.get(roundId);
   const team = ix.team.get(teamId);
   const judge = ix.judge.get(judgeId);
+  if (round && team && isEntry(round)) return markEntry(ctx, { roundId, teamId });
   if (!round || !team || !judge) return;
   const form = ix.formOf(roundId);
   const crit = form?.criteria || [];
@@ -148,6 +150,48 @@ export async function openScore(ctx, { roundId, teamId, judgeId }) {
     });
     if (ok) await ctx.mutate(`/admin/scores/${sc.id}`, { action: 'delete' }, { ok: 'Score deleted' });
   }
+}
+
+/** The exec team marks a team's Deliverable or Spotlight entry. One score per team; it can be changed any time. */
+export async function markEntry(ctx, { roundId, teamId }) {
+  const { ix } = ctx;
+  const round = ix.round.get(roundId);
+  const team = ix.team.get(teamId);
+  const form = ix.formOf(roundId);
+  const crit = form?.criteria || [];
+  const sc = ix.score.get(`${roundId}:${teamId}:${EXEC}`) || null;
+  const slot = ix.slotOf(roundId, teamId);
+  const v = sc?.vals || {};
+  const range = (c) => Array.from({ length: (c.max ?? 10) - (c.min ?? 1) + 1 }, (_, i) => (c.min ?? 1) + i);
+  await openDialog({
+    title: `${team.name} · ${round.name}`,
+    subtitle: sc ? `Marked by ${sc.scoredBy || 'the exec team'} · ${fmtDateTime(sc.updatedAt)}` : 'Not marked yet',
+    body: html`
+      ${slot?.link
+        ? html`<a class="btn btn-secondary btn-block" href="${slot.link}" target="_blank" rel="noopener noreferrer" style="margin-bottom:14px">${icon('external')}Open the ${round.kind === 'spotlight' ? 'video' : 'submission'}</a>`
+        : html`<div class="notice" style="margin-bottom:14px">${icon('info')}<span>No link yet. Add it on Teams → Deliverables.</span></div>`}
+      <div class="grid-2">
+        ${crit.map(
+          (c) => html`<div class="field">
+            <label class="label" for="m-${c.key}">${c.name} <span class="opt">${c.weight}%</span></label>
+            <select class="input" id="m-${c.key}" name="c:${c.key}">
+              <option value="">—</option>
+              ${range(c).map((n) => html`<option value="${n}" ${v[c.key] === n ? 'selected' : ''}>${n}</option>`)}
+            </select>
+            ${c.hint ? html`<p class="help">${c.hint}</p>` : ''}
+          </div>`
+        )}
+      </div>
+      <div class="field"><label class="label" for="m-comment">Feedback for the team <span class="opt">Optional</span></label><textarea class="input" id="m-comment" name="comment" rows="3">${sc?.comment || ''}</textarea></div>
+      <div class="field"><label class="label" for="m-note">Private note <span class="opt">Admins only</span></label><textarea class="input" id="m-note" name="note" rows="2">${sc?.note || ''}</textarea></div>`,
+    actions: [{ label: 'Cancel', value: 'cancel' }, { label: 'Save mark', value: 'save', kind: 'btn-primary' }],
+    onAction: async (value, data) => {
+      const vals = {};
+      for (const c of crit) if (data['c:' + c.key]) vals[c.key] = Number(data['c:' + c.key]);
+      const done = Object.keys(vals).length === crit.length;
+      await ctx.call('/admin/entry-score', { roundId, teamId, vals, comment: data.comment, note: data.note }, { method: 'PUT', ok: done ? `${team.name} marked` : 'Saved as unfinished' });
+    },
+  });
 }
 
 /** Admin form to enter a score for a judge (e.g. from a paper sheet) or correct one. Every change is logged. */

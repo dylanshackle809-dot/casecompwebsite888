@@ -52,7 +52,7 @@ Sign in at `/admin`. The **Live** page shows a checklist with a **Fix** button n
 
 1. **Setup → Event.** Name, date, venue and the help line judges see ("Find an organizer at…").
 2. **Setup → Rooms.** Rooms A to E with where they are. Importing a schedule creates missing rooms for you.
-3. **Setup → Scoring forms.** The presentation rubric from the brief is already in. The Deliverable and Spotlight rubrics are placeholders, so edit them to match what the panel will use.
+3. **Setup → Scoring forms.** The presentation rubric from the brief is already in. The Deliverable and Spotlight rubrics are placeholders, so edit them to match how the exec team will mark entries.
 4. **Teams → Import teams.** Export the team list from the team platform as a CSV (see the formats below).
 5. **Teams → Schedule → Import schedule.** One row per team per round, plus Deliverable and Spotlight links if you have them.
 6. **Judges → Import.** Names, emails, organizations, their room for each round, and any conflicts of interest.
@@ -74,7 +74,7 @@ Want to practise first? **Setup → Practice data → Load sample event** create
 | Round ends | **Close round.** Judges can still see their scores but not change them. Then open Round 2. |
 | After Round 2 | **Results.** Check that all scores are in. Choose raw or normalized ranking, settle any tie flagged in red, then **Confirm finalists**. They're added to Finals with times. |
 | Finals | Open Finals for the extended panel. Results → Finals fills in as they submit. |
-| Before closing | **Deliverable & Spotlight**, **Best Speaker** (pick from the nominations), then **Publish**. |
+| Before closing | The exec team marks each team's entry on **Teams → Deliverables** (one mark per team, judges never see these). Then **Best Speaker** (pick from the nominations) and **Publish**. |
 | Closing ceremony | Open `/winners` on the projector laptop → **Present**. Space or → goes forward, ← back, Esc exits. |
 
 **Bad wifi.** Judges don't need to do anything. Every tap is saved on their phone first. When the connection drops, the top bar says **Offline** and scores keep saving. They send by themselves when the phone reconnects, even after a page reload. A submitted score locks on the phone straight away. The only thing to tell judges: *don't sign out while it says something is waiting to send.*
@@ -111,11 +111,11 @@ Members can also be in separate `Member 1`, `Member 2`… columns. Re-importing 
 
 **Judges**
 
-| Name | Email | Organization | Role | Round 1 | Round 2 | Finals | Deliverable | Spotlight | Conflicts |
+| Name | Email | Organization | Role | Round 1 | Round 2 | Finals | Conflicts |
 |---|---|---|---|---|---|---|---|---|---|
-| Jane Doe | jane@example.com | Example Co | Judge | Room A | Room C | | yes | | Surrey; Delta |
+| Jane Doe | jane@example.com | Example Co | Judge | Room A | Room C | yes | Surrey; Delta |
 
-- **Round columns:** match your round names. Put a room for preliminary rounds, and `yes` for a panel (Finals, Deliverable, Spotlight) where the judge scores every team in that round.
+- **Round columns:** match your round names. Put a room for preliminary rounds, and `yes` for the Finals panel. Deliverable and Spotlight are marked by the exec team, so they don't get judge columns.
 - **Role:** `Head judge` or `Judge`.
 - **Updating:** judges are matched by email, then by name.
 
@@ -129,7 +129,7 @@ Every colour, font size and corner radius is in **`public/css/tokens.css`**. To 
 - **Preliminary score:** the average of a team's Round 1 and Round 2 averages. The rounds count equally by default; change "weight" in Setup → Rounds to change that.
 - **Normalization (optional, off by default):** each judge's totals are adjusted against that judge's own average and spread, so harsh and generous panels count equally. Results always shows both rankings.
 - **Ties:** broken by the higher average on Clear numbers, then Local empathy (set per rubric). If teams are still level, an admin decides with the arrows on Results.
-- **Final places:** finals scores decide 1st to 3rd. Top Deliverable and Top Spotlight come from their own rubrics.
+- **Final places:** finals scores decide 1st to 3rd. Top Deliverable and Top Spotlight come from the exec team's mark for each entry (one per team), using their own rubrics.
 - **Drafts never count.** Only submitted scores do.
 
 ## 8. Privacy and security
