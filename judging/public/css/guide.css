@@ -28,10 +28,12 @@
 .g-where li { display: flex; gap: 10px; align-items: center; }
 .g-where .ic { color: var(--accent); }
 
-.g-sec { margin-top: 36px; min-width: 0; }
+.g-sec { margin-top: 40px; min-width: 0; }
+.g-sec > h2 + * { margin-top: 0; }
 .g-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 22px 22px 24px; }
-.g-two { display: grid; gap: 0 36px; }
-@media (min-width: 900px) { .g-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .g-two-wide-right { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+/* Two equal columns on wide screens, so every row lines up with the one above it. */
+.g-two { display: grid; gap: 0 40px; }
+@media (min-width: 900px) { .g-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .g-sec h2 { font-size: 1.375rem; letter-spacing: -0.02em; margin-bottom: 10px; }
 .g-p { color: var(--text-2); max-width: 40em; }
 .g-pre { white-space: pre-line; }
@@ -43,13 +45,13 @@
 .g-case { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-lg); padding: 16px 18px; }
 .g-case-title { font-size: 1.25rem; font-weight: 750; letter-spacing: -0.01em; margin-bottom: 6px; }
 .g-placeholder { background: var(--surface); border-style: dashed; border-color: var(--line-2); }
-.g-tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.g-tips li { display: flex; gap: 12px; align-items: flex-start; }
-.g-tips .ic { color: var(--accent); margin-top: 3px; flex: none; }
-.g-tips span { color: var(--text-2); }
+.g-tips { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+.g-tips li { color: var(--text-2); padding-left: 4px; }
+.g-tips li::marker { color: var(--accent); }
 .g-tips b { color: var(--text); }
 .g-faq { margin: 0; display: grid; gap: 4px 0; }
-.g-faq dt { font-weight: 700; margin-top: 10px; }
+.g-faq dt { font-weight: 700; margin-top: 12px; }
+.g-faq dt:first-child { margin-top: 0; }
 .g-faq dd { margin: 2px 0 0; color: var(--text-2); }
 
 /* Demo: a 12-second loop of four phone screens, with the matching step highlighted beside it. */
@@ -141,3 +143,6 @@
 
 /* Behind the confirm sheet the picks stay filled. */
 .d-s3 .d-pick { animation: none !important; background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Rubric table on Home: keep criterion names and weights on one line. */
+.g-sec .table .t-name, .g-sec .table .num { white-space: nowrap; }

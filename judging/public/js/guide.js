@@ -106,7 +106,7 @@ export function guideView({ name = '', event, rubric = null, assignments = [], a
       <p class="g-p mt-3"><b>Awards:</b> First Place, Top Deliverable, Top Spotlight (the sponsor video) and Best Speaker. Your scores and Best Speaker nominations decide the pitch awards; the exec team marks the deliverables and videos.</p>
     </section>
 
-    <div class="g-two g-two-wide-right">
+    <div class="g-two">
     <section class="g-sec" aria-labelledby="g-case">
       <h2 id="g-case">This year's case</h2>
       ${s.caseTitle || s.caseSummary
@@ -129,12 +129,12 @@ export function guideView({ name = '', event, rubric = null, assignments = [], a
     <section class="g-sec" aria-labelledby="g-tips">
       <h2 id="g-tips">Judging well</h2>
       <ul class="g-tips">
-        <li>${icon('star')}<span><b>Use the whole scale.</b> A 5 is average. Save 9s and 10s for work that really stands out, so strong teams can pull ahead.</span></li>
-        <li>${icon('users')}<span><b>Score on your own.</b> Talk with your panel afterwards if you like, but submit your own view of each team.</span></li>
-        <li>${icon('edit')}<span><b>Leave one strength and one thing to improve.</b> Teams read these comments after the event, without your name.</span></li>
-        <li>${icon('lock')}<span><b>Private notes go to organizers only.</b> Use them for anything teams shouldn't see.</span></li>
-        ${rubric?.speaker !== false ? html`<li>${icon('mic')}<span><b>Nominate a Best Speaker</b> if one student stood out. It's optional, and the organizers make the final call.</span></li>` : ''}
-        <li>${icon('shield')}<span><b>Know someone on a team?</b> Tell an organizer. You'll be marked as recused and won't score that team.</span></li>
+        <li><b>Use the whole scale.</b> A 5 is average. Save 9s and 10s for work that really stands out, so strong teams can pull ahead.</li>
+        <li><b>Score on your own.</b> Talk with your panel afterwards if you like, but submit your own view of each team.</li>
+        <li><b>Leave one strength and one thing to improve.</b> Teams read these comments after the event, without your name.</li>
+        <li><b>Private notes go to organizers only.</b> Use them for anything teams shouldn't see.</li>
+        ${rubric?.speaker !== false ? html`<li><b>Nominate a Best Speaker</b> if one student stood out. It's optional, and the organizers make the final call.</li>` : ''}
+        <li><b>Know someone on a team?</b> Tell an organizer. You'll be marked as recused and won't score that team.</li>
       </ul>
     </section>
 
